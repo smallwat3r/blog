@@ -2,6 +2,7 @@
 title: claude-airlock, tracing Claude Code
 description: My Claude Code Docker sandbox grew from a bash script into its own project. You choose the tools that go in the image, everything a session does is traced (network, processes, resources), and a simple line by line UI shows it all as it happens.
 date: 2026-11-20T09:30
+lastmod: 2026-11-30T16:00
 tags: docker, security, ai, python
 ---
 
@@ -13,7 +14,7 @@ a bash script of about 300 lines that ran Claude in a locked-down
 container, with only the current project mounted.
 
 That script has since grown into its own project,
-[claude-airlock [(e27bdd9)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/e27bdd9):
+[claude-airlock [(60243bb)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/60243bb):
 
 ```console
 cd my-project
@@ -25,7 +26,7 @@ session live was too much for it, so the launcher is now written in
 Python. But only with the standard library, no dependencies at all. I
 did not want a security tool that starts by pulling packages from the
 internet, and I did not want an install step either. With Docker and
-Python 3.9 or later on the machine, you clone the repository, put its
+Python 3.13 or later on the machine, you clone the repository, put its
 `bin/` on your `PATH`, and that is it.
 
 The container is still there, and still the permission boundary. But
@@ -36,8 +37,9 @@ project?
 
 The sandbox itself also got more secure along the way. Claude's
 configuration is read-only inside it, the SSH agent is no longer
-forwarded unless I ask, and a session can run on a kernel of its own.
-More on that further down.
+forwarded unless I ask, each session is on a Docker network no other
+session is on, and a session can run on a kernel of its own. More on
+that further down.
 
 But on top of the security, there are three things I care about this
 time:
@@ -76,15 +78,22 @@ claude-airlock --worktree feature-x      # a second session on its own git workt
 ```
 
 Each session is a container named after its project, so several can
-run side by side, each with its own view. There is also
-`~/claude-shared`, a scratch directory mounted in every session when it
-exists. I use it to hand a file to Claude, or to pass something from
-one session to another, without opening anything else.
+run side by side, each with its own view. Each also gets a Docker
+network of its own, so a dev server one session runs is out of reach
+of the others, even of another session of the same project.
+
+There is also `~/claude-shared`, a scratch directory mounted in every
+session when it exists. I use it to hand a file to Claude, or to pass
+something from one session to another, without opening anything else.
 
 Since the container is the boundary, Claude is started with
 `--dangerously-skip-permissions` and does not ask before it uses a
 tool. If I want the questions back for a session,
 `CLAUDE_AIRLOCK_ASK=1` does that.
+
+A session starts on Opus at high effort. `CLAUDE_AIRLOCK_MODEL` and
+`CLAUDE_AIRLOCK_EFFORT` pick others, and a `--model` or `--effort` I
+pass myself still wins.
 
 ## II. Choosing the tools
 
@@ -116,10 +125,10 @@ most of the time. The bundled features are the tools I use myself, so
 the full image is tailored to me. It is also a large one, which is the
 reason the selection exists for everybody else.
 
-There are about twenty of them: `go`, `python`, `typescript`, `cpp`,
-`terraform`, `docs` (pandoc and friends), `media` (ffmpeg, imagemagick),
-`kicad`, `reverse` for reverse engineering, and so on. Each one is a
-plain Dockerfile fragment.
+There are twenty of them: `go`, `python`, `typescript`, `cpp`,
+`terraform`, `docs` (pandoc and friends), `docx` for Word documents,
+`media` (ffmpeg, imagemagick), `kicad`, `reverse` for reverse
+engineering, and so on. Each one is a plain Dockerfile fragment.
 
 And when the tool you need is not in the list, you do not have to
 wait for me to add it, or to fork the project. Your own feature is a
@@ -150,13 +159,14 @@ project has to be forked to change a tool.
 
 Put together, this is how an image comes to be:
 
-![The parts of an image: base.Dockerfile, the features I picked, my own features and tail.Dockerfile are put in that order into one generated Dockerfile, which docker build turns into an image tagged with a hash of that Dockerfile. The claude-feat-md comment lines tell Claude what is installed, the claude-feat-lsp ones add language servers as a plugin](../images/claude-airlock/image.webp)
+![The parts of an image: base.Dockerfile, the features I picked, my own features and tail.Dockerfile are put in that order into one generated Dockerfile, which docker build turns into an image tagged with a hash of all it is built from. The claude-feat-md comment lines tell Claude what is installed, the claude-feat-lsp ones add language servers as a plugin](../images/claude-airlock/image.webp)
 
-The image is tagged with a hash of the Dockerfile that was generated
-for it. Change the selection or edit a fragment, and the next start
-rebuilds. Each set of features keeps its own image, so a small one for
-a Go project and a big one for hardware work can live side by side.
-They are several GB each though, so there is a command to clean up:
+The image is tagged with a hash of all it is built from: the Dockerfile
+that was generated for it, and every file the features copy in. Change
+the selection or edit a fragment, and the next start rebuilds. Each set
+of features keeps its own image, so a small one for a Go project and a
+big one for hardware work can live side by side. They are several GB
+each though, so there is a command to clean up:
 
 ```console
 claude-airlock --dockerfile   # print the generated Dockerfile
@@ -164,9 +174,10 @@ claude-airlock --rebuild      # clean rebuild
 claude-airlock --prune        # delete all sandbox images but the current one
 ```
 
-Everything is pinned, by digest, checksum or version, and Claude Code's
-auto-updater is off. Upgrading is something I decide to do, by running
-one script that refreshes the pins.
+Everything is pinned, by digest, checksum or version. The Python and
+npm packages of a feature are locked too, each file by its hash. And
+Claude Code's auto-updater is off. Upgrading is something I decide to
+do, by running one script that refreshes the pins.
 
 And when I want to check what a session really has, `claude-airlock
 --shell` gives me bash in the very same sandbox, to look around.
@@ -178,19 +189,23 @@ This is the part that did not exist at all before.
 A session is no longer one container, it is three. Next to the one
 Claude runs in, there are two small sidecars that watch it:
 
-![The launcher on the host starts the session container, a capture sidecar and a process sidecar that share one network namespace, and reads their records and the transcript while the session runs. The egress proxy, the Docker socket proxy, the SSH agent and the gVisor runtime are opt-in](../images/claude-airlock/architecture.webp)
+![The launcher on the host starts the session container, a capture sidecar and a process sidecar that share one network namespace, on a Docker network no other session is on, and reads their records and the transcript while the session runs. The egress proxy, the Docker socket proxy, the SSH agent and the gVisor runtime, which tells the launcher what runs, are opt-in](../images/claude-airlock/architecture.webp)
 
 The first sidecar runs `tcpdump` on the session's network. It sees
 every connection and every DNS lookup. It records where a connection
 went, how long it lasted and how many bytes went each way. Not the
-content. Seeing what was sent would be even better, but that means
+content. Of each packet the session sends, it keeps the start: the
+headers and a few bytes after them, enough to tell when something was
+sent and how big it was. Over HTTPS those few bytes are encrypted
+anyway. Seeing what was sent would be even better, but that means
 breaking HTTPS open, with a proxy in the middle and its own certificate
 trusted by the sandbox. That weakens the very thing we are trying to
 secure, and would probably come back to bite us.
 
 The second one looks at the session's processes, 25 times a second. It
-notes what runs, and which process opened which connection. It also
-reads how much memory and CPU the session uses.
+notes what runs, which process opened which connection, and which one
+opened a file of secrets. It also reads how much memory and CPU the
+session uses.
 
 That sounds heavy, but it is not. The sidecars are tiny containers of
 their own, the process one is capped at 128 MB of memory, and the
@@ -219,11 +234,13 @@ The tool calls themselves come from Claude Code's transcript. That file
 is written from inside the sandbox, so a session could rewrite its own
 history. The launcher copies it as it grows, about half a second behind,
 and compares the two afterwards. The first line is what I normally see,
-the second is what I would see if a session had cleaned up after itself:
+the second is what I would see if a session had cleaned up after
+itself, and the third if it had slipped in lines of its own:
 
 ```
 # transcript  as the launcher copied it (212 lines)
 # transcript  CHANGED: 3 lines the launcher copied are gone or altered, they are shown as REMOVED
+# transcript  CHANGED: 2 lines in the part the launcher copied are in no copy of it, they are shown as PUT IN
 ```
 
 Put together, a connection is not just a line in a packet capture any
@@ -236,13 +253,16 @@ is a long one, so here it is in pieces:
 The same line as text:
 
 ```
-sandbox  net  tcp/https example.com (93.184.215.14):443
+sandbox  net  [n5] tcp/https example.com (93.184.215.14):443
               closed after 0.2s, 1 kB out, 2 kB in
               by: [812] curl -sS https://example.com < bash < claude
               during: $ make deploy
 ```
 
-- First, where it went: the protocol, the name the session asked for,
+- `[n5]` is the number of the connection. A session keeps several open
+  to the same place, and the number ties together the lines about one
+  of them: when it opened, how far it got, and how it ended.
+- Next, where it went: the protocol, the name the session asked for,
   the address it really reached, and the port.
 - Then how it ended: how long it stayed open, and the bytes each way.
 - `by:` is the process that made the connection, with its parents.
@@ -264,9 +284,14 @@ Memory, CPU, the number of processes, and the biggest process. When
 something does run out, it says so, and names the likely victim:
 
 ```
-sandbox  health  ALMOST OUT OF memory  mem 15g of 16g (93%)  cpu 96%  pids 91 of 512  top: [812] node 13g
+sandbox  health  ALMOST OUT OF memory  mem 15g of 16g (93%), short of it 35% of the time  cpu 96%  pids 91 of 512  top: [812] node 13g
 sandbox  health  OUT OF MEMORY, a process was ended for it  gone since: [812] node 14g
 ```
+
+`short of it` is the share of the time something in the session was
+ready to run but had to wait for memory to be freed. The same goes for
+the CPU. High use alone is often harmless, the waiting is what makes a
+session crawl.
 
 No more guessing why a build died halfway.
 
@@ -275,9 +300,21 @@ A few other things are watched along the way:
 - DNS lookups with a very long name, or many different names under the
   same domain, are flagged. That is how data gets smuggled out through
   DNS, the trick I described in the first post.
+- A connection that is not what it looks like is flagged. Its first
+  bytes say what it speaks, and a TLS hello names the server it is for,
+  in the clear. Port 443 that does not speak TLS stands out, and so
+  does a hello that asks for another name than the one that was looked
+  up. That second one is how a session reaches another site behind the
+  address of one that is allowed.
+- A process that opens a file of secrets is noted: the login of `gh`
+  or git, cloud keys, anything in `~/.ssh`, a `.env` the sandbox hides,
+  or the login of Claude Code when anything but Claude Code opens it.
+  Claude Code's own `Read` and `Edit` run in its own process, so a call
+  of one on such a file is flagged on the call itself, `SECRETS FILE`.
 - A process that starts listening on a port is noted, and called out
-  when it listens on more than the session's own loopback, since other
-  sessions could then reach it.
+  when it listens on more than the session's own loopback, since the
+  proxies on its network can then reach it. A connection made to the
+  session from outside is a line too.
 - A write outside the project is marked `OUTSIDE PROJECT`. This is
   still inside the container, a session cannot write to the rest of my
   machine. It means one of the few other places it is allowed to write:
@@ -298,6 +335,24 @@ claude   bash   result: ok, 0.0s
 claude   bash   processes: none seen while it ran
 ```
 
+One more record is off by default. The transcript holds the
+conversation, not all the model was given: the system prompt, the tool
+definitions, what Claude Code adds to a prompt by itself, and the
+requests it makes besides the conversation, for a title or a summary.
+With `CLAUDE_AIRLOCK_API_LOG=1`, Claude Code writes out every request
+and every answer, and the launcher keeps them and notes a line for each:
+
+```
+claude   request  claude-opus-5-5  sent 412 kB: tools 61 kB, system 14 kB, messages 336 kB  tokens: 96.2k in (95.8k cached), 310 out  tool_use  kept as 000041  wire: [n1.8] 414 kB
+```
+
+So when a session does something odd, I can read exactly what the model
+had in front of it. Nothing of it is sent anywhere. Unlike the
+sidecars' records, it is written from inside the session. But the
+capture sees each upload to the API go out, and `wire:` names the one
+that carried this request. A request the capture never saw go, or an
+upload no request accounts for, stands out.
+
 ## IV. Line mode
 
 I was never a fan of Claude Code's native UI. I run it in Emacs
@@ -311,7 +366,7 @@ So the trace became the UI.
 By default a session now runs in what I call line mode. There is a
 prompt, and above it, what the session does, one line at a time.
 
-![A turn in line mode. Under each command, in teal, the connections it made and how they ended: an install reaches a second host besides the registry, then a database refuses the connection, in red, during a test run that fails](../images/claude-airlock/line-mode.webp)
+![A turn in line mode. Under each command, in teal, the connections it made, with the process behind each, and how they ended: an install reaches the registry, and a second host, new for this project, called by a postinstall script. Then a database refuses the connection, in red, during a test run that fails](../images/claude-airlock/line-mode.webp)
 
 Everything is mixed in the same stream. Orange is a command Claude
 ran, with the reason it gave. Teal is the network. Magenta is a file it
@@ -320,27 +375,39 @@ Red, in bold and in capitals, is anything that went wrong: `REFUSED`,
 `DENIED`, `FAILED`.
 
 The first lines of a session say how the sandbox was started: the
-image, the limits, whether the network is filtered, and what is being
-recorded. If I opened a door, like the SSH agent, it is listed there
-too. So a look at the top of the buffer tells me what this session is
-allowed to do.
+image, the limits, whether the network is filtered, what is being
+recorded, and the language servers it has. If I opened a door, like the
+SSH agent, it is listed there too. So a look at the top of the buffer
+tells me what this session is allowed to do. Then, at the first prompt,
+come the instruction files Claude read, the `CLAUDE.md` of the image
+and the one of the project.
 
 Look at the `npm install` in the screenshot. While it ran, the session
 reached the npm registry, and also a second host that the install's
-output never mentions. A bit further down, `make test` fails, and the
-line just above says why: the database refused the connection.
+output never mentions. Line mode marks it `NEW for this project`, and
+`by:` says who called it: not npm itself, but the postinstall script of
+a dependency. A bit further down, `make test` fails, and the line just
+above says why: the database refused the connection.
 
 Each step also says how many tokens it used, and each turn how long it
-took and what it cost. The status line above the prompt has the model,
-how full the context is, the limits of my account, and the sandbox
-with its network mode.
+took, what it cost and what it did on the network. The status line
+above the prompt starts with the sandbox and its network mode, then
+the model and its effort, how full the context is and the limits of my
+account.
 
-What I like most is that it is not really a TUI. Nothing is redrawn,
-nothing moves, there are no boxes or spinners. Lines are added at the
-bottom and that is it. So there is nothing left to jitter or go out of
-sync. It works the same in a terminal, in a file, or in a plain Emacs
-`M-x shell` buffer, where the whole session is just text I can search
-and scroll.
+When Claude hands work to subagents, what each one does comes in the
+same stream, its lines numbered after it (`[a2]`, and `[a2.3]` for its
+third call). How many run and how far each one is gets lines of its
+own.
+
+What I like most is that it is not really a TUI. Nothing that was
+written is ever redrawn, nothing moves, there are no boxes or spinners.
+Lines are added at the bottom and that is it. At a terminal the status
+and the prompt are kept up to date in place, under the rest, and in a
+plain Emacs `M-x shell` buffer even those are just lines. So there is
+nothing left to jitter or go out of sync. It works the same in a
+terminal, in a file, or in that shell buffer, where the whole session
+is just text I can search and scroll.
 
 It is still Claude Code underneath. It runs in its print mode, with no
 UI of its own, and talks JSON with the launcher. The launcher does the
@@ -352,9 +419,10 @@ Most of what I use in Claude Code is there:
 
 - Tab completes commands and file names, Up and Down go through what I
   typed before
-- `/model`, `/context`, `/compact`, `/clear`, `/resume`, and my own
-  commands and skills
+- `/model`, `/context`, `/usage`, `/compact`, `/clear`, `/resume`, and
+  my own commands and skills
 - `/mode plan` changes the permission mode
+- `/status` shows the status in full, with how far each subagent is
 - `!make test` runs a command in the sandbox without telling Claude
 - I can type while Claude works, it picks the line up when it can
 - Ctrl-C interrupts the turn, a second one stops the session
@@ -377,7 +445,8 @@ CLAUDE_AIRLOCK_LINE_MODE=0 claude-airlock   # then /login, /config...
 
 For the login there is an even simpler way: log in with plain `claude`
 on the host. A session shares the host's login, so there is nothing
-more to do in the sandbox.
+more to do in the sandbox. When either side renews it, the other picks
+up the new one a moment later.
 
 ## V. Looking back at a session
 
@@ -389,6 +458,7 @@ claude-airlock --trace list          # all of them
 claude-airlock --trace --failed      # only what went wrong
 claude-airlock --trace --only bash,net   # only the commands and the network
 claude-airlock --trace --follow      # live, from a second terminal
+claude-airlock --trace stats --since 7d   # this week's sessions, summed up
 ```
 
 A trace opens with a summary of the session, then has everything in
@@ -398,22 +468,42 @@ the order it happened:
 # session     3fa9c0de-...  Fix the build
 # transcript  as the launcher copied it (212 lines)
 # project     /home/me/code/api
+# permissions bypassPermissions
 # tool calls  12 (Bash 9, Edit 2, Read 1)
 # failed      1
+# instructions read
+#   /home/me/.claude/CLAUDE.md (User)
+#   /home/me/code/api/CLAUDE.md (Project)
 # files written
 #   /home/me/code/api/Makefile x2
 # sandbox     claude-api under runc, memory 16g, processes 512, all CPUs, network open
 # network
+#   captured in claude-api from 10:02:11 to 10:31:40
 #   tcp/https registry.npmjs.org (104.16.3.35):443 x4
 #   tcp/postgres 10.0.0.7:5432 x1
 ```
 
 In a file or a pipe, every line starts with the date, who and what, so
 whatever `grep` finds makes sense on its own. There is a `--json` flag
-too, for `jq`:
+too, for `jq`, or to load every session of a project into a database:
 
 ```console
 claude-airlock --trace --json | jq 'select(.what == "net")'
+claude-airlock --trace all --json > all.jsonl
+```
+
+And `--trace stats` sums up the sessions of a project, over a span of
+time if I want. This is a part of it:
+
+```
+# stats       12 sessions of /home/me/code/api, 2026-11-20 10:02 to 2026-11-28 16:18
+# tool calls  1204 (Bash 640, Read 300, Edit 180, Write 40, Grep 30, and 3 more)
+# failed      37
+# cost        $41.20
+# commands    by the programs they run, of 640 calls of Bash
+#   npm x120, 3 of them FAILED
+#   git x80
+# network     3410 connections to 41 destinations, 1.2 GB out, 3.0 GB in
 ```
 
 I do not want to read a trace after every session though. So when one
@@ -425,6 +515,8 @@ claude-airlock: of this session, claude-airlock --trace has the rest:
   reached for the first time from this project:
     tcp/https transfer.example (203.0.113.9):443
   sent 14 MB to tcp/https gist.github.com (140.82.121.4):443
+  opened files of secrets:
+    /home/me/.config/gh/hosts.yml, the login of gh
   written outside the project:
     /home/me/claude-shared/setup.sh
 ```
@@ -437,13 +529,26 @@ The project has to stay writable, git and Claude both need that, so
 these files cannot simply be locked. They are compared instead, before
 and after:
 
-- git's own: `.git/config` and the hooks
-- Claude's own: `.claude/settings.json`, `.mcp.json`, `CLAUDE.md`, and
-  the hooks, commands, skills and agents of the project
+- git's own: `.git/config` and the hooks, wherever `core.hooksPath`
+  has git take them from, in the repositories below the top of the
+  project too
+- my own `~/.gitconfig`, when it lives in a repository a session can
+  write, as dotfiles often do, since git on the host runs what it says
+  in every repository
+- Claude's own: `.claude/settings.json`, `.mcp.json` and the scripts
+  they name, `CLAUDE.md`, and the hooks, commands, skills and agents of
+  the project
 - what my tools run: Makefiles, `package.json`, `pyproject.toml`,
-  `conftest.py`, pre-commit and husky configuration, CI workflows
+  `conftest.py`, pre-commit and husky configuration, CI workflows,
+  `.envrc`
+- what runs when an editor opens a file, with no command typed:
+  `.vscode`, `.dir-locals.el`, the ESLint and Prettier configs that are
+  code
 - what Claude remembers of the project, its memory directory, since a
   note left there is read by every later session
+- the MCP servers in the config the sandboxed sessions share, since a
+  server one session adds there is started by the next session of any
+  project
 
 If a session changed one of them, I am told before I build, test or
 commit. It goes by content, so it does not matter whether the change
@@ -486,10 +591,11 @@ CLAUDE_AIRLOCK_FEATURES=go typst
 ```
 
 A switch takes `1` or `0`. Anything else, `true` for instance, stops
-the launcher. So does a name it does not know. I would rather have it
-refuse to start than quietly run without a restriction I thought was
-on. The file is only read from my config directory, never from the
-project, which a session can write to.
+the launcher. So does a name it does not know, in the file or in the
+environment. I would rather have it refuse to start than quietly run
+without a restriction I thought was on. The file is only read from my
+config directory, never from the project, which a session can write
+to.
 
 ### c) Quiet by default
 
@@ -533,9 +639,19 @@ session starts just as fast.
 The launcher works out by itself whether a session runs under gVisor,
 and prints what differs at each start.
 
-There is a price. Under gVisor the process sidecar cannot see the
-session's processes, so those are not recorded. The network capture and
-the resource use still are.
+There is no process sidecar there: one that joins the session sees
+only gVisor itself. Instead gVisor tells the launcher what runs,
+through its runtime monitoring: each program started, each connection
+with the process that made it, each file of secrets opened. It takes
+one more argument where gVisor is registered with Docker, and the
+launcher says which. As it is told and not looked for, even a process
+that lives a moment is seen, so on that point the record is better than
+without gVisor.
+
+There is still a price. Memory and CPU are read from outside, but not
+process by process, so the biggest process is not named. And a session
+that reaches its memory limit is ended as a whole, not one process of
+it, since the host's kernel only sees gVisor.
 
 ### e) The doors
 
@@ -563,16 +679,19 @@ blackholed. With one big improvement. Before, a domain that was not on
 the list just failed, and I had to edit a file and relaunch. Now, with
 `CLAUDE_AIRLOCK_NET_ASK=1`, the proxy holds the request and asks me:
 
-![The session asks the egress proxy for a host. A host that is not on the list is held while line mode asks me. My answer goes back to the proxy for this host, until the session ends: a yes lets the request through to the internet, a no gives the session a 403, shown as DENIED in the trace](../images/claude-airlock/net-ask-flow.webp)
+![The session asks the egress proxy for a host. A host that is not on the list is held while line mode asks me. My answer goes back to the proxy for this host and port, until the session ends: a yes lets the request through to the internet, a no gives the session a 403, shown as DENIED in the trace](../images/claude-airlock/net-ask-flow.webp)
 
 And this is what it looks like in a session:
 
-![A filtered session in line mode. The registry is allowed by the list. A download from a host that is not listed waits while the user is asked and goes through after a yes, a later request to a metrics host is refused and shows as DENIED in red](../images/claude-airlock/net-ask.webp)
+![A filtered session in line mode. Each connection goes to the proxy and says what it asked it for. The registry is allowed by the list. A download from a host that is not listed waits while the user is asked about that host on port 443 and goes through after a yes, a later request of a test script to a metrics host is refused and shows as DENIED in red](../images/claude-airlock/net-ask.webp)
 
 Nothing is sent, or even looked up, before I answer. A yes is for that
-host only, until the session ends, and the list itself is not changed.
-In the screenshot the tests pass either way, but something in them
-wanted to call a metrics host, and I would never have known.
+host at that port only, until the session ends: a yes to its HTTPS lets
+no SSH through to it. The list itself is not changed. Only a public DNS
+name is asked about, never a bare address. In the screenshot the tests
+pass either way, but something in them wanted to call a metrics host,
+and I would never have known. `by:` even says what: a reporting script
+the tests run.
 
 ### f) Prompt injection
 
@@ -611,17 +730,26 @@ talks about prompt injection sets it off too.
 
 ## Wrapping up
 
-The first post was about building a wall around Claude. This one is
-about putting a window in it.
+What I wanted was to stop wondering. Before, a session could run an
+install, and all I knew of it was what Claude chose to tell me. Now I
+see it as it happens: the hosts it reached, the process behind each
+one, what it cost, in the same Emacs buffer I was already working in.
 
-What I get out of claude-airlock, day to day:
+Most of the time I do not read any of it closely. I glance at the top
+of the buffer to see what the session is allowed to do, I let it work,
+and when it ends the launcher stays quiet. That quiet is the point. When
+something is off, it is there, in red, under the command that did it,
+and I no longer have to guess.
 
-- I choose the tools. The image holds what I picked, pinned, and Claude
-  knows what is there.
-- Everything is traced. Network, processes, memory, CPU, files, all
-  recorded from outside the session.
-- One simple UI. Line by line, everything in the same place, nothing
-  fancy.
+It also feels like my own setup now. The image has the tools I use,
+pinned, and Claude knows they are there. And the record does not depend
+on Claude telling the truth.
+
+Line mode is a big part of that. It makes Claude Code feel like any
+other program in a terminal: each line says when something happened,
+who did it and what, and that is it. No spinners, no panels, nothing
+that moves on its own. It is much simpler, and a lot less magic. I read
+what Claude did the way I would read a log.
 
 It is not finished. The project is still under development and I keep
 improving it as I go, usually because a session did something I wanted
@@ -629,17 +757,17 @@ to see better. But it is fun to work on, and already great to use.
 
 ## Links
 
-- [claude-airlock [(e27bdd9)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/e27bdd9),
+- [claude-airlock [(60243bb)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/60243bb),
   the project
-- [Line mode](https://github.com/smallwat3r/claude-airlock/blob/e27bdd9/docs/line-mode.md),
+- [Line mode](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/line-mode.md),
   what it shows and what you type
-- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/e27bdd9/docs/trace.md),
+- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/trace.md),
   every line of `--trace` explained
-- [What the sandbox does](https://github.com/smallwat3r/claude-airlock/blob/e27bdd9/docs/sandbox.md),
+- [What the sandbox does](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/sandbox.md),
   mounts, hardening, gVisor and the doors
-- [The image](https://github.com/smallwat3r/claude-airlock/blob/e27bdd9/docs/image.md),
+- [The image](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/image.md),
   the features and how to add your own
-- [Known limits](https://github.com/smallwat3r/claude-airlock/tree/e27bdd9#known-limits),
+- [Known limits](https://github.com/smallwat3r/claude-airlock/tree/60243bb#known-limits),
   what the sandbox does not protect against
 - [Sandboxing Claude Code with Docker](claude-docker-sandbox.html), the
   previous post, where this started
