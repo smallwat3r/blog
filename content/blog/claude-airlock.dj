@@ -2,7 +2,7 @@
 title: claude-airlock, tracing Claude Code
 description: My Claude Code Docker sandbox grew from a bash script into its own project. You choose the tools that go in the image, everything a session does is traced (network, processes, resources), and a simple line by line UI shows it all as it happens.
 date: 2026-11-20T09:30
-lastmod: 2026-11-30T16:00
+lastmod: 2026-12-01T18:00
 tags: docker, security, ai, python
 ---
 
@@ -14,7 +14,7 @@ a bash script of about 300 lines that ran Claude in a locked-down
 container, with only the current project mounted.
 
 That script has since grown into its own project,
-[claude-airlock [(60243bb)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/60243bb):
+[claude-airlock [(1c7b25e)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/1c7b25e):
 
 ```console
 cd my-project
@@ -174,10 +174,11 @@ claude-airlock --rebuild      # clean rebuild
 claude-airlock --prune        # delete all sandbox images but the current one
 ```
 
-Everything is pinned, by digest, checksum or version. The Python and
-npm packages of a feature are locked too, each file by its hash. And
-Claude Code's auto-updater is off. Upgrading is something I decide to
-do, by running one script that refreshes the pins.
+Everything is pinned, by digest, checksum or version. Every Python
+and npm package is locked too, with what it depends on, each by its
+hash, Claude Code itself included. And Claude Code's auto-updater is
+off. Upgrading is something I decide to do, by running one script that
+refreshes the pins.
 
 And when I want to check what a session really has, `claude-airlock
 --shell` gives me bash in the very same sandbox, to look around.
@@ -240,8 +241,21 @@ itself, and the third if it had slipped in lines of its own:
 ```
 # transcript  as the launcher copied it (212 lines)
 # transcript  CHANGED: 3 lines the launcher copied are gone or altered, they are shown as REMOVED
-# transcript  CHANGED: 2 lines in the part the launcher copied are in no copy of it, they are shown as PUT IN
+# transcript  CHANGED: 2 lines in the part the launcher copied are not in the copy of it, or not in that order, they are shown as PUT IN
 ```
+
+A session could also try to write while the launcher is not looking,
+by closing its transcript to it, or putting a link in its place. The
+launcher takes its view back where it can, and says for how long it
+had none:
+
+```
+# transcript  NOT SEEN from 2026-11-30 14:02:11 to 14:09:40, a link in its place, and 2 more times: what the session wrote and took out of it then is in no copy
+```
+
+It follows the transcript when Claude Code moves it too, to a git
+worktree and back. And a session that removed its transcript is still
+there in `--trace`, from the copy.
 
 Put together, a connection is not just a line in a packet capture any
 more. It comes with the process that made it and the command Claude was
@@ -277,11 +291,12 @@ like this one, and an earlier warning when the session gets close to a
 limit:
 
 ```
-sandbox  health  mem 3.1g of 16g (19%)  cpu 240%  pids 87 of 512  top: [812] node 2g
+sandbox  health  mem 3.1g of 16g (19%)  cpu 240%  busiest: [812] node 150%, [901] python3.11 80%  pids 87 of 512  top: [812] node 2g
 ```
 
-Memory, CPU, the number of processes, and the biggest process. When
-something does run out, it says so, and names the likely victim:
+Memory and CPU, the processes that used the most CPU since the last
+line, the number of processes, and the biggest one. When something
+does run out, it says so, and names the likely victim:
 
 ```
 sandbox  health  ALMOST OUT OF memory  mem 15g of 16g (93%), short of it 35% of the time  cpu 96%  pids 91 of 512  top: [812] node 13g
@@ -374,6 +389,13 @@ edited, with the diff. Grey is the conversation and the resource use.
 Red, in bold and in capitals, is anything that went wrong: `REFUSED`,
 `DENIED`, `FAILED`.
 
+What the session wrote itself, Claude's replies first of all, has `| `
+at the start of each row. That is for safety: a reply is the session's
+to fill, and without the mark it could hold a line that looks exactly
+like one of the launcher's, a `# ready` or a question. With it, a row
+that does not start with `| ` is the launcher's, whatever the session
+wrote. It works without colour too, and in a file.
+
 The first lines of a session say how the sandbox was started: the
 image, the limits, whether the network is filtered, what is being
 recorded, and the language servers it has. If I opened a door, like the
@@ -428,9 +450,10 @@ Most of what I use in Claude Code is there:
 - Ctrl-C interrupts the turn, a second one stops the session
 
 When Claude asks for permission to use a tool, which only happens if I
-turned that on with `CLAUDE_AIRLOCK_ASK=1`, the question is a line like
-any other: `y` for this call, `a` for calls like it until the session
-ends, anything else to refuse.
+turned that on with `CLAUDE_AIRLOCK_ASK=1`, the call is shown whole
+above the question, with every argument, and the question is a line
+like any other: `y` for this call, `a` for calls like it until the
+session ends, anything else to refuse.
 
 Since all of this depends on what Claude Code sends, line mode checks
 every message against what it expects. When a new version renames or
@@ -539,11 +562,15 @@ and after:
   they name, `CLAUDE.md`, and the hooks, commands, skills and agents of
   the project
 - what my tools run: Makefiles, `package.json`, `pyproject.toml`,
-  `conftest.py`, pre-commit and husky configuration, CI workflows,
-  `.envrc`
+  `Cargo.toml`, `conftest.py`, pre-commit, husky and lefthook
+  configuration, CI workflows, `.envrc`
 - what runs when an editor opens a file, with no command typed:
-  `.vscode`, `.dir-locals.el`, the ESLint and Prettier configs that are
-  code
+  `.vscode`, `.dir-locals.el`, the `.exrc` of Vim, the ESLint and
+  Prettier configs that are code
+- what a debugger or a REPL runs where it starts: `.pdbrc`, `.gdbinit`,
+  `.irbrc` and the like
+- what the other agents on the host follow: `.cursor`, `.codex`,
+  `GEMINI.md` and their kin
 - what Claude remembers of the project, its memory directory, since a
   note left there is read by every later session
 - the MCP servers in the config the sandboxed sessions share, since a
@@ -552,15 +579,22 @@ and after:
 
 If a session changed one of them, I am told before I build, test or
 commit. It goes by content, so it does not matter whether the change
-came from an edit or from a `sed` buried in a script. The kept records
-do not grow forever either: the captures of the latest 100 sessions,
-and the transcript copies for 30 days.
+came from an edit or from a `sed` buried in a script. The check is
+made even when I press Ctrl-C as the session ends. And sessions that
+run side by side are checked together, or two of them could pass a
+planted git hook between them, each ending with it as it found it.
+
+The kept records do not grow forever either: the captures of the
+latest 100 sessions, and the copy of a transcript for 30 days once the
+transcript itself is gone (`CLAUDE_AIRLOCK_TRANSCRIPT_DAYS`).
 
 ## VI. The rest of the sandbox
 
 The container is hardened the same way as before: no capabilities,
 read-only root filesystem, memory and process limits, running as my
-user. `.env` files still read as empty. A few things got stricter.
+user. `.env`, `.netrc` and the like still read as empty, and so do
+their copies (`.env.local`, `.netrc.bak`) and what editors leave of
+them (`.env~`, `.env.swp`). A few things got stricter.
 
 ### a) A `~/.claude` of its own
 
@@ -595,7 +629,9 @@ the launcher. So does a name it does not know, in the file or in the
 environment. I would rather have it refuse to start than quietly run
 without a restriction I thought was on. The file is only read from my
 config directory, never from the project, which a session can write
-to.
+to. It can be a link into my dotfiles repository, but not once a
+session was given that repository: the session could rewrite the
+settings of the next one.
 
 ### c) Quiet by default
 
@@ -649,9 +685,10 @@ that lives a moment is seen, so on that point the record is better than
 without gVisor.
 
 There is still a price. Memory and CPU are read from outside, but not
-process by process, so the biggest process is not named. And a session
-that reaches its memory limit is ended as a whole, not one process of
-it, since the host's kernel only sees gVisor.
+process by process, so neither the biggest process nor the busiest is
+named. And a session that reaches its memory limit is ended as a
+whole, not one process of it, since the host's kernel only sees
+gVisor.
 
 ### e) The doors
 
@@ -679,18 +716,22 @@ blackholed. With one big improvement. Before, a domain that was not on
 the list just failed, and I had to edit a file and relaunch. Now, with
 `CLAUDE_AIRLOCK_NET_ASK=1`, the proxy holds the request and asks me:
 
-![The session asks the egress proxy for a host. A host that is not on the list is held while line mode asks me. My answer goes back to the proxy for this host and port, until the session ends: a yes lets the request through to the internet, a no gives the session a 403, shown as DENIED in the trace](../images/claude-airlock/net-ask-flow.webp)
+![The session asks the egress proxy for a host. A host that is not on the list is held while line mode asks me. My answer goes back to the proxy for this host and port, until the session ends: a lets the request through to the internet, anything else, y too, gives the session a 403, shown as DENIED in the trace](../images/claude-airlock/net-ask-flow.webp)
 
 And this is what it looks like in a session:
 
-![A filtered session in line mode. Each connection goes to the proxy and says what it asked it for. The registry is allowed by the list. A download from a host that is not listed waits while the user is asked about that host on port 443 and goes through after a yes, a later request of a test script to a metrics host is refused and shows as DENIED in red](../images/claude-airlock/net-ask.webp)
+![A filtered session in line mode. Each connection goes to the proxy and says what it asked it for. The registry is allowed by the list. A download from a host that is not listed waits while the user is asked about that host on port 443 and goes through once they answer a, a later request of a test script to a metrics host is refused and shows as DENIED in red](../images/claude-airlock/net-ask.webp)
 
-Nothing is sent, or even looked up, before I answer. A yes is for that
-host at that port only, until the session ends: a yes to its HTTPS lets
-no SSH through to it. The list itself is not changed. Only a public DNS
-name is asked about, never a bare address. In the screenshot the tests
-pass either way, but something in them wanted to call a metrics host,
-and I would never have known. `by:` even says what: a reporting script
+Nothing is sent, or even looked up, before I answer. The answer is
+`a`, and not `y`, which refuses the host like anything else. `y` is
+what I type for a tool, and the session chooses when a host is asked
+about: it could time a request for the moment I am about to answer
+something else. The answer holds for that host at that port only,
+until the session ends: letting its HTTPS through lets no SSH through
+to it. The list itself is not changed. Only a public DNS name is asked
+about, never a bare address. In the screenshot the tests pass either
+way, but something in them wanted to call a metrics host, and I would
+never have known. `by:` even says what: a reporting script
 the tests run.
 
 ### f) Prompt injection
@@ -710,8 +751,8 @@ that:
 
 By default it is only flagged, in red. With
 `CLAUDE_AIRLOCK_INJECTION_STOP=1`, line mode also stops the turn for
-the two that are never a normal way to write, the fake messages and the
-hidden text:
+what is never a normal way to write: the fake messages, the hidden
+text, and a text too long to be looked at whole:
 
 ![Line mode stopping a turn: a fetched page holds a made-up system_warning tag telling claude to run a script, it is flagged as a possible injection in red, the turn is stopped and the user is asked whether to keep or clear the conversation](../images/claude-airlock/injection-stop.webp)
 
@@ -757,17 +798,17 @@ to see better. But it is fun to work on, and already great to use.
 
 ## Links
 
-- [claude-airlock [(60243bb)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/60243bb),
+- [claude-airlock [(1c7b25e)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/1c7b25e),
   the project
-- [Line mode](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/line-mode.md),
+- [Line mode](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/line-mode.md),
   what it shows and what you type
-- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/trace.md),
+- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/trace.md),
   every line of `--trace` explained
-- [What the sandbox does](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/sandbox.md),
+- [What the sandbox does](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/sandbox.md),
   mounts, hardening, gVisor and the doors
-- [The image](https://github.com/smallwat3r/claude-airlock/blob/60243bb/docs/image.md),
+- [The image](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/image.md),
   the features and how to add your own
-- [Known limits](https://github.com/smallwat3r/claude-airlock/tree/60243bb#known-limits),
+- [Known limits](https://github.com/smallwat3r/claude-airlock/tree/1c7b25e#known-limits),
   what the sandbox does not protect against
 - [Sandboxing Claude Code with Docker](claude-docker-sandbox.html), the
   previous post, where this started
