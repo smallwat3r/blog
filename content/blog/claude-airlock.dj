@@ -2,7 +2,7 @@
 title: claude-airlock, tracing Claude Code
 description: My Claude Code Docker sandbox grew from a bash script into its own project. You choose the tools that go in the image, everything a session does is traced (network, processes, resources), and a simple line by line UI shows it all as it happens.
 date: 2026-11-20T09:30
-lastmod: 2026-12-01T18:00
+lastmod: 2026-12-01T23:00
 tags: docker, security, ai, python
 ---
 
@@ -14,7 +14,7 @@ a bash script of about 300 lines that ran Claude in a locked-down
 container, with only the current project mounted.
 
 That script has since grown into its own project,
-[claude-airlock [(1c7b25e)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/1c7b25e):
+[claude-airlock [(090fa05)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/090fa05):
 
 ```console
 cd my-project
@@ -52,9 +52,9 @@ time:
 This post goes through each of them.
 
 ::: note
-claude-airlock is still under development. It works today, but expect
-changes, including breaking ones. It is mostly developed on Linux,
-macOS should work too but sees less daily use.
+claude-airlock is still under development, at version 0.1.0. It works
+today, but expect changes, including breaking ones. It is mostly
+developed on Linux, macOS should work too but sees less daily use.
 :::
 
 ## I. Everyday usage
@@ -471,6 +471,40 @@ on the host. A session shares the host's login, so there is nothing
 more to do in the sandbox. When either side renews it, the other picks
 up the new one a moment later.
 
+Last, a session does not have to stay with the terminal that started
+it. With `CLAUDE_AIRLOCK_TMUX=1`, each session runs in a tmux of its own
+on the host, and `--attach` reaches it from another terminal:
+
+```console
+CLAUDE_AIRLOCK_TMUX=1 claude-airlock   # at the desk
+claude-airlock --attach                # later, from a phone or a laptop, over SSH
+claude-airlock --attach --list         # the sessions that run, when there are several
+```
+
+So a long task started at my desk can be followed, or answered, from my
+phone. The launcher opens no port for it, how the host is reached is up
+to me: an SSH server, or Tailscale for instance. Closing the terminal,
+or losing the connection, leaves the session running. Little of tmux
+shows, no status bar of its own, and the status line of the session
+says `tmux:my-project`, the name `--attach` takes. When the session
+ends, its window stays until I press Enter, so what the launcher said
+at the end, and the check of the files it could have left behind
+(described in the next part), are still there when I come back.
+
+tmux is a way into the host though, so it is locked down like the
+rest. Whoever reaches the socket of a tmux drives its session, and can
+run what they like on the host through it. So the sockets are kept
+with the launcher's records, in a directory only I can open and no
+session is given. tmux also runs the commands of its config, on the
+host. So it never reads my own `~/.tmux.conf`, only
+`~/.config/claude-airlock/tmux.conf`, and that file goes through the
+same check as the launcher's config file, further down: one a session
+could have written is refused.
+
+What needs no conversation, `claude-airlock -p` for instance, runs as
+it would without tmux, and so does a session in a plain `M-x shell`
+buffer, where tmux cannot run.
+
 ## V. Looking back at a session
 
 The same lines are kept, so I can read a session again later:
@@ -514,6 +548,10 @@ too, for `jq`, or to load every session of a project into a database:
 claude-airlock --trace --json | jq 'select(.what == "net")'
 claude-airlock --trace all --json > all.jsonl
 ```
+
+Each object says the version of its format, `"schema": 1`. Within a
+version nothing is renamed or taken away, so a script written against
+it keeps working.
 
 And `--trace stats` sums up the sessions of a project, over a span of
 time if I want. This is a part of it:
@@ -685,10 +723,20 @@ that lives a moment is seen, so on that point the record is better than
 without gVisor.
 
 There is still a price. Memory and CPU are read from outside, but not
-process by process, so neither the biggest process nor the busiest is
-named. And a session that reaches its memory limit is ended as a
-whole, not one process of it, since the host's kernel only sees
-gVisor.
+process by process, so the biggest process is not named. The busiest
+are, but only because the launcher runs a small reader inside the
+session for them, with `docker exec`. Like the transcript, that is read
+from inside, so the session could stop the reader, or skew what it
+reports. What it says is checked and bounded, each process is named by
+what gVisor told of it, and the CPU of the session as a whole still
+comes from outside. When the reader stops, the next line says so:
+
+```
+sandbox  health  mem 2.4g of 16g (15%)  cpu 180%  busiest NO LONGER READ, its reader in the session ended
+```
+
+And a session that reaches its memory limit is ended as a whole, not
+one process of it, since the host's kernel only sees gVisor.
 
 ### e) The doors
 
@@ -798,17 +846,17 @@ to see better. But it is fun to work on, and already great to use.
 
 ## Links
 
-- [claude-airlock [(1c7b25e)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/1c7b25e),
+- [claude-airlock [(090fa05)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/090fa05),
   the project
-- [Line mode](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/line-mode.md),
+- [Line mode](https://github.com/smallwat3r/claude-airlock/blob/090fa05/docs/line-mode.md),
   what it shows and what you type
-- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/trace.md),
+- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/090fa05/docs/trace.md),
   every line of `--trace` explained
-- [What the sandbox does](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/sandbox.md),
+- [What the sandbox does](https://github.com/smallwat3r/claude-airlock/blob/090fa05/docs/sandbox.md),
   mounts, hardening, gVisor and the doors
-- [The image](https://github.com/smallwat3r/claude-airlock/blob/1c7b25e/docs/image.md),
+- [The image](https://github.com/smallwat3r/claude-airlock/blob/090fa05/docs/image.md),
   the features and how to add your own
-- [Known limits](https://github.com/smallwat3r/claude-airlock/tree/1c7b25e#known-limits),
+- [Known limits](https://github.com/smallwat3r/claude-airlock/tree/090fa05#known-limits),
   what the sandbox does not protect against
 - [Sandboxing Claude Code with Docker](claude-docker-sandbox.html), the
   previous post, where this started
