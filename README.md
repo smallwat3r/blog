@@ -40,14 +40,3 @@ Your content here.
 ```
 
 Images go in `static/images/<slug>/`.
-
-## CV
-
-`content/cv.dj` builds both the `/cv` page and `/cv.pdf`. The PDF is rendered
-with Typst from `pandoc/cv.typ`, in [Inter](https://rsms.me/inter/), and
-leaves out the press links. It should fit on one page, if an edit pushes it
-to two, lower `gap` in `pandoc/cv.typ`.
-
-## License
-
-Content is copyrighted. Code is MIT.
