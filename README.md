@@ -6,6 +6,11 @@ Personal website and blog.
 
 - Python 3
 - [Pandoc](https://pandoc.org/) for content conversion
+- [Typst](https://typst.app/) to render the CV as a PDF
+
+Both are downloaded into `.build/bin` when not on the `PATH` (Linux x86_64).
+The CV PDF embeds [Inter](https://rsms.me/inter/), downloaded into
+`.build/fonts` on the first build.
 
 ## Build
 

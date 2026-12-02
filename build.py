@@ -99,6 +99,7 @@ def build() -> None:
     shutil.rmtree(DIST, ignore_errors=True)
     DIST.mkdir(parents=True)
     shutil.copytree(STATIC, DIST, dirs_exist_ok=True)
+    shutil.copy2(BUILD / "cv.pdf", DIST / "cv.pdf")
     (DIST / "blog").mkdir(exist_ok=True)
 
     env = create_jinja_env()

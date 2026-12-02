@@ -6,11 +6,22 @@ BLOG_DJ := $(wildcard content/blog/*.dj)
 BLOG_HTML := $(patsubst content/%.dj,$(BUILD)/%.html,$(BLOG_DJ))
 
 ALL_HTML := $(BLOG_HTML) $(BUILD)/about.html $(BUILD)/cv.html $(BUILD)/index.html
+CV_PDF := $(BUILD)/cv.pdf
+CV_LASTMOD := $(shell awk '/^lastmod:/ { print $$2; exit }' content/cv.dj)
 
 PANDOC_VERSION := 3.10.2
 PANDOC_BIN := $(shell command -v pandoc || echo $(BUILD)/bin/pandoc)
 PANDOC := $(PANDOC_BIN) -f djot -t html
 BLOG_OPTS := --toc -s --template=pandoc/template.html --lua-filter=pandoc/blog.lua
+
+TYPST_VERSION := 0.15.1
+TYPST_TARGET := typst-x86_64-unknown-linux-musl
+TYPST_SHA256 := a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+TYPST_BIN := $(shell command -v typst || echo $(BUILD)/bin/typst)
+
+INTER_VERSION := 4.1
+INTER_SHA256 := 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e
+FONTS := $(BUILD)/fonts
 
 .PHONY: all build clean
 
@@ -32,13 +43,38 @@ $(BUILD)/bin/pandoc:
 	curl -fsSL https://github.com/jgm/pandoc/releases/download/$(PANDOC_VERSION)/pandoc-$(PANDOC_VERSION)-linux-amd64.tar.gz \
 	  | tar xz -C $(dir $@) --strip-components=2 --wildcards '*/bin/pandoc'
 
+# Same for typst, the static musl build runs on any x86_64 Linux
+$(BUILD)/bin/typst:
+	mkdir -p $(dir $@)
+	curl -fsSL -o $(BUILD)/typst.tar.xz \
+	  https://github.com/typst/typst/releases/download/v$(TYPST_VERSION)/$(TYPST_TARGET).tar.xz
+	echo "$(TYPST_SHA256)  $(BUILD)/typst.tar.xz" | sha256sum -c --quiet
+	tar xJf $(BUILD)/typst.tar.xz -C $(dir $@) --strip-components=1 $(TYPST_TARGET)/typst
+	rm $(BUILD)/typst.tar.xz
+
+# Inter stands in for the page's system font stack, embedded in the CV PDF
+$(FONTS)/Inter-Regular.ttf: extract_fonts.py
+	mkdir -p $(dir $@)
+	curl -fsSL -o $(BUILD)/inter.zip \
+	  https://github.com/rsms/inter/releases/download/v$(INTER_VERSION)/Inter-$(INTER_VERSION).zip
+	python3 extract_fonts.py $(BUILD)/inter.zip $(INTER_SHA256) $(FONTS)
+	rm $(BUILD)/inter.zip
+
 $(BUILD)/blog/%.html: content/blog/%.dj pandoc/template.html pandoc/blog.lua | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) $(BLOG_OPTS) -o $@
 
 $(BUILD)/%.html: content/%.dj | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) -o $@
 
-build: $(VENV) $(ALL_HTML)
+$(BUILD)/cv.typ: content/cv.dj pandoc/cv.typ pandoc/cv.lua | $(PANDOC_BIN)
+	$(frontmatter) | $(PANDOC_BIN) -f djot -t typst -s --template=pandoc/cv.typ \
+	  --lua-filter=pandoc/cv.lua -V lastmod=$(CV_LASTMOD) -o $@
+
+# Bundled fonts only, so the PDF looks the same wherever it is built
+$(CV_PDF): $(BUILD)/cv.typ $(FONTS)/Inter-Regular.ttf | $(TYPST_BIN)
+	$(TYPST_BIN) compile --ignore-system-fonts --font-path $(FONTS) $< $@
+
+build: $(VENV) $(ALL_HTML) $(CV_PDF)
 	$(PYTHON) build.py
 
 clean:
