@@ -1,5 +1,5 @@
 ---
-title: Reverse engineering the YSL Rouge Sur Mesure
+title: Reverse engineering YSL "Rouge Sur Mesure"
 description: YSL discontinued my partner's lipstick-mixing machine, so we reverse engineered its BLE protocol and replaced the dying app. A deep dive into the frame format, opcodes, and dispense command, with real captured bytes, plus the web app and Pi Zero box we built to keep it alive.
 date: 2026-09-02T09:30
 tags: hardware, python
