@@ -7,32 +7,41 @@ lastmod: 2026-08-22T12:00
 
 # Matt Petiteau
 
-I'm a Senior Software Engineer based in London. Ten years building backend
-systems that have to keep running: order and inventory platforms, software
-driving a 24/7 prescription factory, security scanning pipelines, and the
-platform and ground robotics behind the NHS drone delivery network. Mostly in
-start-ups and fast paced teams, so I've owned the whole lifecycle, from spec and
-design through to the infrastructure it runs on, and whatever breaks at 3am. These days I spend as
-much time on architecture, design review and mentoring as on writing code
-myself.
+Senior Software Engineer in London, currently building the platform behind the
+NHS drone delivery network. Ten years in start-ups and fast-paced teams, where I
+like building systems from scratch and owning the whole software lifecycle, from
+first spec to running it in production. I came to software from supply chain and
+operations, and these days split my time between architecture, design review,
+mentoring and code.
 
 ## Experience
 
 [Senior Backend Engineer at [Apian](https://apian.health)]{.title}
 [Aug 2023 to present]{.date}\
-Architect the platform behind the NHS drone delivery network, and lead the
-robotics stack for autonomous in-hospital deliveries.
+Architect the platform behind the NHS drone delivery network, one integration
+over Wing, Matternet and Zipline, flying 1,000+ blood samples a month across
+London NHS trusts. Also lead the robotics stack for autonomous in-hospital
+deliveries.
+
+{.press}
+- Pathology in Practice, [Apian and Synnovis partner to create next stage of laboratory automation](https://web.archive.org/web/20261202120116/https://www.pathologyinpractice.com/story/52888/apian-and-synnovis-partner-to-create-next-stage-of-laboratory-automation) (2026)
+- CNN, [Apian is using drones to deliver blood samples across London](https://www.cnn.com/2025/07/01/health/video/apian-nhs-wing-drone-delivery-blood-samples-london-mpe-spc) (2025)
+- TechCrunch, [Londoners will soon see drones ferrying blood between hospitals](https://web.archive.org/web/20240917152732/https://techcrunch.com/2024/09/17/londoners-will-soon-see-drones-ferrying-blood-between-hospitals/) (2024)
 
 [Senior Software Engineer at [Skin + Me](https://www.skinandme.com)]{.title}
 [Sept 2021 to Aug 2023]{.date}\
 Built factory management systems running a bespoke 24/7 facility producing
 thousands of personalised prescription orders a day.
 
+{.press}
+- Maddyness, [Meet Skin+Me, the UK startup democratising dermatology](https://web.archive.org/web/20230325094903/https://www.maddyness.com/uk/2023/03/25/meet-skinme-the-uk-startup-democratising-dermatology/) (2023)
+- Tech.eu, [Octopus Ventures helps Skin & Me dial it down with £10 million cash infusion](https://web.archive.org/web/20230305121640/https://tech.eu/2023/02/15/skin-me/) (2023)
+
 [Software Engineer at [Bramfitt Tech Labs](https://bramfitt-tech-labs.com)]{.title}
 [Feb 2020 to Sept 2021]{.date}\
-Built a vulnerability management platform automating security scanning for a
-major energy company, designed hand in hand with pentesters and security
-experts.
+Built a vulnerability management platform automating security scanning,
+designed hand in hand with pentesters, and used across every security and
+development team at a major British energy company.
 
 [Freelance Software Engineer]{.title}
 [2019 to 2020]{.date}\
@@ -41,9 +50,12 @@ start-ups.
 
 [Lead Developer at Soda Says]{.title}
 [Oct 2018 to Dec 2019]{.date}\
-First technical hire, automated stock and order management end to end, letting
-a very small team run at a scale that would otherwise have needed a third party
-warehouse team.
+First technical hire, built the stack from scratch, managing 50+ suppliers and
+hundreds of orders a day. Automated stock and orders end to end, so a very small
+team ran without needing a third party warehouse.
+
+{.press}
+- TechCrunch, [Soda Says, a curated consumer electronics retail platform, launches in the US](https://web.archive.org/web/20190530022454/https://techcrunch.com/2019/05/29/soda-says-a-curated-consumer-electronics-retail-platform-launches-in-the-u-s/) (2019)
 
 [Software Engineer at [Eve Sleep](https://www.evesleep.co.uk)]{.title}
 [Sept 2017 to Oct 2018]{.date}\
@@ -70,28 +82,22 @@ soldering.
 
 ## Projects
 
-A few things I've built across widely different domains, web, hardware, security,
-and fonts.
+[Claude-airlock](https://github.com/smallwat3r/claude-airlock), a hardened Docker
+sandbox for Claude Code, optionally on gVisor. Every connection, DNS lookup and
+process is recorded from outside the session, so it cannot tamper with its own
+record.
 
 [Smallcat](https://github.com/smallwat3r/smallcat), 26-key split keyboard,
 designed end to end, from PCB and case to the firmware running on its RP2040.
 The one I type on every day.
 
-[Shhh](https://github.com/smallwat3r/shhh), encrypted one-time secret sharing,
-in Flask. Fernet with a per-secret salt, passphrases never stored, and secrets
-destroyed on read, expiry or too many failed attempts.
-
-[Secretapi](https://github.com/smallwat3r/secretapi), the successor to Shhh,
-rewritten in Go with a CLI client. Stateless AES-256-GCM with Argon2id key
-derivation, Redis-backed expiry, in a <10MB image.
+[Shhh](https://github.com/smallwat3r/shhh), encrypted one-time secret sharing
+in Flask, 400+ stars on GitHub. Later rewritten in Go as
+[Secretapi](https://github.com/smallwat3r/secretapi), with a CLI client.
 
 [Rpi-gardener](https://github.com/smallwat3r/rpi-gardener), houseplant
 monitoring on a RPi, with a Pico and a custom PCB HAT. Sensor loops feeding
 services over a Redis pub/sub bus, streamed to a dashboard with SSE.
-
-[Ocrab](https://github.com/smallwat3r/ocrab-font), a monospace font merging
-OCR A and OCR B, with a few tweaks. Two typefaces designed for optical
-character recognition, so no character can be mistaken for another.
 
 More of them on [github](https://github.com/smallwat3r), or written up on this
 blog.
@@ -102,4 +108,6 @@ blog.
 2015 Master's, Supply Chain, ESLI, Redon, France\
 2012 DUT, Logistics & Transport Management, UBO, France
 
-References available on request.
+## Languages
+
+French (native), English (fluent).
