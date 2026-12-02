@@ -87,7 +87,8 @@ process is recorded from outside the session, so it cannot tamper with its own
 record.
 
 [Smallcat](https://github.com/smallwat3r/smallcat), 26-key split keyboard,
-designed end to end, from PCB and case to the firmware running on its RP2040.
+designed end to end, from PCB and case to the
+[firmware](https://github.com/smallwat3r/qmk-keymap) running on its RP2040.
 The one I type on every day.
 
 [Shhh](https://github.com/smallwat3r/shhh), encrypted one-time secret sharing
