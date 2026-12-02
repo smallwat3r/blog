@@ -1,33 +1,31 @@
 # smallwat3r.com
 
-Personal website and blog.
-
-## Build dependencies
-
-- Python 3
-- [Pandoc](https://pandoc.org/) for content conversion
-- [Typst](https://typst.app/) to render the CV as a PDF
-
-Both are downloaded into `.build/bin` when not on the `PATH` (Linux x86_64).
-The CV PDF embeds [Inter](https://rsms.me/inter/), downloaded into
-`.build/fonts` on the first build.
+My personal website and blog. Pages are written in [Djot](https://djot.net/),
+converted with [Pandoc](https://pandoc.org/), and put together by a small
+Python script with Jinja templates.
 
 ## Build
 
 ```
-make
+make          # builds dist/ and dist.zip
+make clean    # removes all build output
 ```
 
-Outputs `dist/` and `dist.zip`.
+You need Python 3 and make. Pandoc and [Typst](https://typst.app/) are used
+from the `PATH`, or downloaded into `.build/bin` if missing (Linux x86_64
+only). Cloudflare runs the same `make` on deploy.
 
-## Writing posts
+## Layout
 
-Posts are written in [Djot](https://djot.net/), a markup language by John
-MacFarlane (creator of Pandoc). It fixes Markdown's parsing ambiguities,
-making conversion more predictable. Since we use Pandoc to convert to HTML,
-djot is a natural fit.
+- `content/`, pages and blog posts in Djot
+- `templates/`, Jinja templates for pages, the feed and the sitemap
+- `pandoc/`, Pandoc templates and Lua filters
+- `static/`, CSS, JS, fonts and images, copied as is
+- `build.py`, renders everything into `dist/`
 
-Create a djot file in `content/blog/` with YAML frontmatter:
+## Writing a post
+
+Add `content/blog/<slug>.dj`, with frontmatter:
 
 ```djot
 ---
@@ -35,10 +33,20 @@ title: Post title
 description: Brief description for meta tags.
 date: 2026-01-24T10:30
 lastmod: 2026-01-24T12:00  # optional, defaults to date
+tags: python, emacs        # optional
 ---
 
 Your content here.
 ```
+
+Images go in `static/images/<slug>/`.
+
+## CV
+
+`content/cv.dj` builds both the `/cv` page and `/cv.pdf`. The PDF is rendered
+with Typst from `pandoc/cv.typ`, in [Inter](https://rsms.me/inter/), and
+leaves out the press links. It should fit on one page, if an edit pushes it
+to two, lower `gap` in `pandoc/cv.typ`.
 
 ## License
 
