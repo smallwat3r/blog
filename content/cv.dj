@@ -83,25 +83,26 @@ soldering.
 ## Projects
 
 [Claude-airlock](https://github.com/smallwat3r/claude-airlock), a hardened Docker
-sandbox for Claude Code, optionally on gVisor. Every connection, DNS lookup and
-process is recorded from outside the session, so it cannot tamper with its own
-record.
+sandbox for Claude Code. Every connection, DNS lookup and process is shown live
+and recorded from outside the session, so it cannot tamper with its own record.
 
 [Smallcat](https://github.com/smallwat3r/smallcat), 26-key split keyboard,
-designed end to end, from PCB and case to the
-[firmware](https://github.com/smallwat3r/qmk-keymap) running on its RP2040.
-The one I type on every day.
+designed end to end, from PCB and case to the firmware running on its RP2040,
+with my own [custom keymap](https://github.com/smallwat3r/qmk-keymap). The one
+I type on every day.
 
 [Shhh](https://github.com/smallwat3r/shhh), encrypted one-time secret sharing
 in Flask, 400+ stars on GitHub. Later rewritten in Go as
-[Secretapi](https://github.com/smallwat3r/secretapi), with a CLI client.
+[Secretapi](https://github.com/smallwat3r/secretapi).
 
-[Rpi-gardener](https://github.com/smallwat3r/rpi-gardener), houseplant
-monitoring on a RPi, with a Pico and a custom PCB HAT. Sensor loops feeding
-services over a Redis pub/sub bus, streamed to a dashboard with SSE.
+[PawSignal](https://pawsignal.app), a non-profit community map to report and
+locate animals in need, from lost pets to injured wildlife, built with my
+partner. Go backend with live updates over SSE, alerts for new reports around
+a chosen area, and nearby vets and shelters. Still early stage, building
+engagement.
 
-More of them on [github](https://github.com/smallwat3r), or written up on this
-blog.
+More of them on [github](https://github.com/smallwat3r), or written up on my
+[blog](https://smallwat3r.com).
 
 ## Education
 
