@@ -49,7 +49,8 @@
 #show heading.where(level: 2): it => block(above: gap * 1.65em, below: gap * 0.55em, sticky: true,
   text(size: 1.1em, weight: "bold", it.body))
 
-#let cvtitle(body) = box(width: 24em, text(weight: 600, body))
+// The gap pushes the date to the right margin, in line with the footer
+#let cvtitle(body) = text(weight: 600, body) + h(1fr)
 #let cvdate(body) = box(inset: (bottom: gap * 0.3em), body)
 
 // Keeps each role together on one page
