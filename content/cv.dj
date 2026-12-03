@@ -84,7 +84,7 @@ soldering.
 
 [Claude-airlock](https://github.com/smallwat3r/claude-airlock), a hardened Docker
 sandbox for Claude Code. Every connection, DNS lookup and process is shown live
-and recorded from outside the session, so it cannot tamper with its own record.
+and recorded from outside the session.
 
 [Smallcat](https://github.com/smallwat3r/smallcat), 26-key split keyboard,
 designed end to end, from PCB and case to the firmware running on its RP2040,
@@ -97,9 +97,7 @@ in Flask, 400+ stars on GitHub. Later rewritten in Go as
 
 [PawSignal](https://pawsignal.app), a non-profit community map to report and
 locate animals in need, from lost pets to injured wildlife, built with my
-partner. Go backend with live updates over SSE, alerts for new reports around
-a chosen area, and nearby vets and shelters. Still early stage, building
-engagement.
+partner. Still early stage, building engagement.
 
 More of them on [github](https://github.com/smallwat3r), or written up on my
 [blog](https://smallwat3r.com).
