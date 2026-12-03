@@ -11,7 +11,7 @@ footer { margin-top: 0; padding-top: 0; }
 @media (min-width: 768px) {
   body { padding: 0 0 0 40px; }
   .container { padding-top: 15px; }
-  .back-link, .about-link { top: 15px; }
+  .back-link, .about-link, .pdf-link { top: 15px; }
 }
 
 /* Index page */

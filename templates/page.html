@@ -36,12 +36,10 @@
 
 {% block body %}
     <div class="container">
-    <div class="back-link">
 {% if page.slug == "cv" %}
-        <a class="back" href="/cv.pdf" type="application/pdf" download="matt-petiteau-cv.pdf">pdf</a> ·
+    <div class="pdf-link"><a class="back" href="/cv.pdf" type="application/pdf" download="matt-petiteau-cv.pdf">pdf</a></div>
 {% endif %}
-        <a class="back" href="/">← back</a>
-    </div>
+    <div class="back-link"><a class="back" href="/">← back</a></div>
 
     <div class="about-content">
     <div>
