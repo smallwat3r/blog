@@ -33,9 +33,14 @@ endef
 
 all: build
 
-$(VENV):
-	python3 -m venv $(VENV)
-	$(VENV)/bin/pip install -q jinja2
+# .venv/bin/python links to python3, so a new Python version needs its own install
+PY_VERSION := $(shell python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+VENV_STAMP := $(VENV)/.deps-$(PY_VERSION)
+
+$(VENV_STAMP):
+	$(PYTHON) -c 'import jinja2' 2>/dev/null \
+	  || { python3 -m venv $(VENV) && $(PYTHON) -m pip install -q jinja2; }
+	touch $@
 
 # Cloudflare's build image has no pandoc, grab the static binary
 $(BUILD)/bin/pandoc:
@@ -74,7 +79,7 @@ $(BUILD)/cv.typ: content/cv.dj pandoc/cv.typ pandoc/cv.lua | $(PANDOC_BIN)
 $(CV_PDF): $(BUILD)/cv.typ $(FONTS)/Inter-Regular.ttf | $(TYPST_BIN)
 	$(TYPST_BIN) compile --ignore-system-fonts --font-path $(FONTS) $< $@
 
-build: $(VENV) $(ALL_HTML) $(CV_PDF)
+build: $(VENV_STAMP) $(ALL_HTML) $(CV_PDF)
 	$(PYTHON) build.py
 
 clean:
