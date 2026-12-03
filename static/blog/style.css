@@ -4,16 +4,13 @@
 main, article { max-width: 750px; width: 100%; }
 .giscus { padding: 1px; }
 .giscus, .giscus-frame { max-width: 100%; }
-.back-link { margin-bottom: 0.5em; }
 .sep { text-align: center; color: var(--color-text-muted); margin: 2em 0; letter-spacing: 0.3em; }
 .note { border-left: 3px solid var(--color-scrollbar-hover); background: var(--color-code-bg); padding: 0.7em 1em; margin: 1.5em 0; font-size: 0.95em; }
 .note::before { content: "Note"; display: block; font-size: 0.8em; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 0.4em; }
 .note > :last-child { margin-bottom: 0; }
 
 /* Typography */
-h1, h2, h3 { margin-bottom: 0.5em; }
-h1 { font-size: 22px; padding-right: 4em; }
-h2, h3 { position: relative; }
+h2, h3 { margin-bottom: 0.5em; position: relative; }
 h2 { font-size: 20px; margin-top: 2em; }
 h3 { font-size: 18px; margin-top: 1.5em; }
 p { line-height: 1.2; margin-bottom: 1em; }
@@ -79,8 +76,6 @@ article img { display: block; margin: 1em auto; max-width: 100%; height: auto; }
 
 /* Responsive */
 @media (min-width: 768px) {
-  .back-link { margin-bottom: 0; }
-  h1 { padding-right: 0; }
   .date { font-size: 17px; }
 }
 @media (min-width: 1500px) {

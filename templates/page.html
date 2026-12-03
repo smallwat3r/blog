@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/header.html" import site_header %}
 
 {% block description %}{{page.description}}{% endblock %}
 {% block canonical %}{{page.url}}{% endblock %}
@@ -36,10 +37,11 @@
 
 {% block body %}
     <div class="container">
+{% set extra = "" %}
 {% if page.slug == "cv" %}
-    <div class="pdf-link"><a class="back" href="/cv.pdf" type="application/pdf" download="matt-petiteau-cv.pdf"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>pdf</a></div>
+{% set extra %}<a href="/cv.pdf" type="application/pdf" download="matt-petiteau-cv.pdf"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>pdf</a>{% endset %}
 {% endif %}
-    <div class="back-link"><a class="back" href="/">← back</a></div>
+    {% call site_header(page.heading, extra) %}<a href="/">← back</a>{% endcall %}
 
     <div class="about-content">
     <div>

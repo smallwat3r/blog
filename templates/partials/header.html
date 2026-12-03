@@ -1,0 +1,7 @@
+{# Page header, stuck to the top while the page scrolls: title on the left, links on the right #}
+{% macro site_header(title, extra="") -%}
+    <header class="site-header">
+      <div class="site-title"><h1>{{ title }}</h1>{{ extra }}</div>
+      <nav class="site-nav">{{ caller() }}</nav>
+    </header>
+{%- endmacro %}

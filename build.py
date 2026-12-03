@@ -11,6 +11,7 @@ from operator import attrgetter
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup
 
 DOMAIN = "https://smallwat3r.com"
 CONTENT = Path("content")
@@ -18,6 +19,8 @@ BUILD = Path(".build")
 STATIC = Path("static")
 TEMPLATES = Path("templates")
 DIST = Path("dist")
+
+LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
 
 
 @dataclass
@@ -29,6 +32,7 @@ class Content:
     date: str
     lastmod: str
     body: str
+    heading: str | Markup
     read_time: int = 0
     tags: tuple[str, ...] = ()
 
@@ -37,6 +41,15 @@ def calc_read_time(html: str) -> int:
     """Calculate read time in minutes from HTML content (~200 wpm)."""
     text = re.sub(r"<[^>]+>", "", html)
     return ceil(len(text.split()) / 200)
+
+
+def split_heading(body: str) -> tuple[Markup | None, str]:
+    """Split a leading <h1> off a page body, for the page header."""
+    match = LEADING_H1.match(body)
+    if match is None:
+        return None, body
+    # Pandoc output from our own content, already escaped
+    return Markup(match.group(1)), body[match.end() :]
 
 
 def parse_frontmatter(path: Path) -> dict[str, str]:
@@ -59,6 +72,8 @@ def collect_content(path: Path, prefix: str = "") -> Content:
             raise SystemExit(f"Error: {path} missing required field: {field}")
     slug = path.stem
     body = (BUILD / prefix / f"{slug}.html").read_text()
+    # Posts take their header from the title, pages from their own <h1>
+    heading, body = (None, body) if prefix else split_heading(body)
     tags = tuple(t.strip() for t in meta.get("tags", "").split(",") if t.strip())
     date = meta.get("date", "")
     return Content(
@@ -69,6 +84,7 @@ def collect_content(path: Path, prefix: str = "") -> Content:
         date=date,
         lastmod=meta.get("lastmod", date),
         body=body,
+        heading=heading or meta["title"],
         read_time=calc_read_time(body),
         tags=tags,
     )

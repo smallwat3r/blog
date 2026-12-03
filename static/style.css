@@ -10,6 +10,7 @@
 
 /* Variables */
 :root {
+  --color-bg: #F5E4C1;
   --color-text-muted: #666;
   --color-scrollbar: #c4b494;
   --color-scrollbar-hover: #a89868;
@@ -18,13 +19,14 @@
 }
 
 /* Base */
-html { height: 100%; }
+/* Anchor targets land below the sticky header */
+html { height: 100%; scroll-padding-top: 5em; }
 body {
   font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
   color: #222;
-  background-color: #F5E4C1;
+  background-color: var(--color-bg);
   padding: 15px;
   margin: 0;
   min-height: 100%;
@@ -55,13 +57,25 @@ footer { margin-top: auto; padding-top: 1em; padding-bottom: 2em; color: var(--c
 .footer-section { margin-top: 1em; padding-top: 1em; border-top: 1px solid var(--color-border); }
 .footer-section footer { margin-top: 0.5em; padding-top: 0; }
 
-/* Navigation links */
-.back-link, .about-link { position: absolute; right: 0; top: 0; margin: 0; }
-.pdf-link { position: absolute; left: 0; top: 0; margin: 0; }
-:is(.back-link, .about-link, .pdf-link) a, a.back { font-style: normal; font-weight: bold; }
-.pdf-link .icon { width: 1em; height: 1em; margin-right: 0.2em; vertical-align: -0.15em; }
+/* Header, the negative margin takes it up into the 15px of padding above
+   every page, so it sits the same before and after it sticks */
+.site-header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
+  margin: -15px 0 1em; padding: 15px 0 0.5em;
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+.site-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75em; min-width: 0; }
+.site-header h1 { font-size: 18px; margin: 0; }
+.site-nav { flex-shrink: 0; }
+.site-header a, a.back { font-style: normal; font-weight: bold; }
+.site-header .icon { width: 1em; height: 1em; margin-right: 0.2em; vertical-align: -0.15em; }
 
 /* Responsive */
+@media (min-width: 400px) {
+  .site-header h1 { font-size: 22px; }
+}
 @media (min-width: 768px) {
   body { font-size: 17px; padding: 15px 0 0 40px; }
 }

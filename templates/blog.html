@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/header.html" import site_header %}
 
 {% block description %}{{post.description}}{% endblock %}
 {% block canonical %}{{post.url}}{% endblock %}
@@ -34,9 +35,8 @@
 
 {% block body %}
     <div class="container">
-    <div class="back-link"><a class="back" href="/">← back</a></div>
+    {% call site_header(post.heading) %}<a href="/">← back</a>{% endcall %}
     <article>
-      <h1>{{post.title}}</h1>
       <div class="date">{{post.date | date_display}} - {{post.read_time}} min read</div>
 
 {{post.body | safe}}
