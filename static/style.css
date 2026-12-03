@@ -59,6 +59,7 @@ footer { margin-top: auto; padding-top: 1em; padding-bottom: 2em; color: var(--c
 .back-link, .about-link { position: absolute; right: 0; top: 0; margin: 0; }
 .pdf-link { position: absolute; left: 0; top: 0; margin: 0; }
 :is(.back-link, .about-link, .pdf-link) a, a.back { font-style: normal; font-weight: bold; }
+.pdf-link .icon { width: 1em; height: 1em; margin-right: 0.2em; vertical-align: -0.15em; }
 
 /* Responsive */
 @media (min-width: 768px) {
