@@ -2,7 +2,7 @@
 title: Moving to vanilla Emacs
 description: Why I left Doom Emacs for a hand-rolled config. Covers Elpaca, deferred loading, a minimal modeline, project.el, workspaces with tab-bar, Eat terminal, and the philosophy of building something simple from scratch.
 date: 2026-02-06T09:30
-tags: emacs, setup
+tags: emacs
 ---
 
 ## Introduction

@@ -2,7 +2,7 @@
 title: Making ZSH fast
 description: Practical techniques to get ZSH startup under 30ms. Covers bytecode compilation, deferred initialization, replacing external plugins, optimizing the git prompt, and profiling.
 date: 2026-02-10T10:00
-tags: shell, setup
+tags: shell
 ---
 
 ## Introduction
