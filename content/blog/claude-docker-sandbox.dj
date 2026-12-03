@@ -2,7 +2,7 @@
 title: Sandboxing Claude Code with Docker
 description: How I run Claude Code inside a locked-down Docker container. A single bash script, a hardened image, an egress allowlist with a squid sidecar, a read-only Docker socket proxy, and why I still prefer this over the native sandboxing options.
 date: 2026-08-16T09:30
-tags: docker, security, emacs, ai
+tags: security, emacs, ai
 ---
 
 ## Introduction

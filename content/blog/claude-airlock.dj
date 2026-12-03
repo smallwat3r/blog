@@ -3,7 +3,7 @@ title: Locking down and spying on Claude Code
 description: My Claude Code Docker sandbox grew from a bash script into its own project. You choose the tools that go in the image, everything a session does is traced (network, processes, resources), and a simple line by line UI shows it all as it happens.
 date: 2026-11-20T09:30
 lastmod: 2026-12-02T18:00
-tags: docker, security, ai, python
+tags: security, ai, python
 ---
 
 ## Introduction
