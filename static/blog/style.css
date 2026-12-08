@@ -86,13 +86,16 @@ article :is(img, video) { display: block; margin: 1em auto; max-width: 100%; hei
 @media (min-width: 768px) {
   .date { font-size: 17px; }
 }
-@media (min-width: 1500px) {
+/* From 1280px, the TOC fits to the right of the 10vw + 750px column */
+@media (min-width: 1280px) {
   .toc {
     display: block;
     position: fixed;
     top: 15px;
     left: calc(10vw + 805px);
     width: 320px;
+    max-height: calc(100vh - 30px);
+    overflow-y: auto;
     font-size: 13px;
     line-height: 0.95;
     opacity: 0.5;
@@ -107,5 +110,7 @@ article :is(img, video) { display: block; margin: 1em auto; max-width: 100%; hei
   .toc a.active { color: #0000EE; opacity: 1; }
   .toc ul ul { padding-left: 2ch; }
   .toc code { font-size: inherit; }
-  .toc-nav { margin-top: 0.5em; display: flex; gap: 1em; }
+  /* The last row keeps its natural height, glyphs taller than the 0.95 line
+     height would hang out of the box and make it scroll by a pixel */
+  .toc-nav { margin-top: 0.5em; display: flex; gap: 1em; line-height: normal; }
 }
