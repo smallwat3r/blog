@@ -3,7 +3,7 @@
 
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from email.utils import format_datetime
 from math import ceil
@@ -140,6 +140,8 @@ def build() -> None:
     all_tags = sorted({t for p in posts for t in p.tags})
     pages = [collect_content(CONTENT / f"{name}.dj") for name in ("about", "cv")]
     index = collect_content(CONTENT / "index.dj")
+    # The home page lists the posts, so it changes whenever one is published
+    index = replace(index, lastmod=max([index.lastmod, *(p.date for p in posts)]))
 
     print("Building:")
     for post in posts:
