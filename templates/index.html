@@ -39,9 +39,9 @@
     <div class="container">
     {% call site_header(index.heading) %}<a href="/cv">CV</a> · <a href="/about">about</a>{% endcall %}
 {{index.body | safe}}
-    <div class="tags-filter">
+    <div class="tags-filter" role="group" aria-label="Filter posts by tag">
 {% for tag in tags %}
-      <button class="tag-btn" data-tag="{{ tag }}">{{ tag }}</button>
+      <button type="button" class="tag-btn" data-tag="{{ tag }}" aria-pressed="false">{{ tag }}</button>
 {% endfor %}
     </div>
     <ul>
