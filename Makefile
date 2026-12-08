@@ -10,6 +10,7 @@ CV_PDF := $(BUILD)/cv.pdf
 CV_LASTMOD := $(shell awk '/^lastmod:/ { print $$2; exit }' content/cv.dj)
 
 PANDOC_VERSION := 3.10.2
+PANDOC_SHA256 := c7edd535941c48be6a362081a748272837de81ae11777202d9c341d3d8261c9a
 PANDOC_BIN := $(shell command -v pandoc || echo $(BUILD)/bin/pandoc)
 PANDOC := $(PANDOC_BIN) -f djot -t html
 BLOG_OPTS := --toc -s --template=pandoc/template.html --lua-filter=pandoc/blog.lua
@@ -45,8 +46,11 @@ $(VENV_STAMP):
 # Cloudflare's build image has no pandoc, grab the static binary
 $(BUILD)/bin/pandoc:
 	mkdir -p $(dir $@)
-	curl -fsSL https://github.com/jgm/pandoc/releases/download/$(PANDOC_VERSION)/pandoc-$(PANDOC_VERSION)-linux-amd64.tar.gz \
-	  | tar xz -C $(dir $@) --strip-components=2 --wildcards '*/bin/pandoc'
+	curl -fsSL -o $(BUILD)/pandoc.tar.gz \
+	  https://github.com/jgm/pandoc/releases/download/$(PANDOC_VERSION)/pandoc-$(PANDOC_VERSION)-linux-amd64.tar.gz
+	echo "$(PANDOC_SHA256)  $(BUILD)/pandoc.tar.gz" | sha256sum -c --quiet
+	tar xzf $(BUILD)/pandoc.tar.gz -C $(dir $@) --strip-components=2 --wildcards '*/bin/pandoc'
+	rm $(BUILD)/pandoc.tar.gz
 
 # Same for typst, the static musl build runs on any x86_64 Linux
 $(BUILD)/bin/typst:
