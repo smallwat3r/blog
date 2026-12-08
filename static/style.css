@@ -1,4 +1,5 @@
-/* Fonts */
+/* Fonts, the code font is subset to the ranges below, without the Nerd
+   Font icons (pyftsubset --unicodes=<unicode-range> --layout-features='*') */
 @font-face {
   font-family: "Ocrab Nerd Font Mono";
   font-style: normal;
@@ -6,6 +7,8 @@
   font-display: swap;
   src: url("fonts/ocrab-nerd-font.woff2")
     format("woff2");
+  unicode-range: U+0020-007E, U+00A0-017F, U+0370-03FF, U+2000-206F,
+    U+2300-23FF, U+2500-25FF;
 }
 
 /* Variables */
