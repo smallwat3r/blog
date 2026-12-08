@@ -40,4 +40,5 @@ tags: python, emacs        # optional
 Your content here.
 ```
 
-Images go in `static/images/<slug>/`.
+Images go in `static/images/<slug>/`, the build fails if a post links one that
+is missing.

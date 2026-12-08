@@ -28,6 +28,9 @@ FONTS := $(BUILD)/fonts
 
 .PHONY: all build clean
 
+# Lets a post depend on its own images, $$* being its slug
+.SECONDEXPANSION:
+
 # Extract body after frontmatter (print before counting, so body '---' lines survive)
 define frontmatter
 @mkdir -p $(dir $@)
@@ -72,7 +75,8 @@ $(FONTS)/Inter-Regular.ttf: extract_fonts.py
 	python3 extract_fonts.py $(BUILD)/inter.zip $(INTER_SHA256) $(FONTS)
 	rm $(BUILD)/inter.zip
 
-$(BUILD)/blog/%.html: content/blog/%.dj pandoc/template.html pandoc/blog.lua | $(PANDOC_BIN)
+$(BUILD)/blog/%.html: content/blog/%.dj pandoc/template.html pandoc/blog.lua \
+  $$(wildcard static/images/$$*/*) | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) $(BLOG_OPTS) -o $@
 
 $(BUILD)/%.html: content/%.dj | $(PANDOC_BIN)

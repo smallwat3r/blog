@@ -2,7 +2,7 @@
 --
 -- Transforms:
 --   Str: Keeps apostrophes straight
---   Image: Copies alt text to title attribute for hover tooltips
+--   Image: Copies alt text to title, adds size and lazy loading
 --   CodeBlock: Wraps in div with copy button (click handler in blog.js)
 --   Div: Converts djot sections to <section> elements with anchor links
 --   Link: Adds "external" class to external links
@@ -36,11 +36,45 @@ function Str(el)
   end
 end
 
--- Sets image title from alt text so it shows on hover.
+-- Posts link images as ../images/..., copied from static/images/ (make runs
+-- from the repository root)
+local function image_file(src)
+  local rest = src:match("^%.%./images/(.+)$") or src:match("^/images/(.+)$")
+  return rest and ("static/images/" .. rest)
+end
+
+local function read_file(path)
+  local f = io.open(path, "rb")
+  if not f then
+    error("image not found: " .. path)
+  end
+  local data = f:read("a")
+  f:close()
+  return data
+end
+
+-- Images seen so far, the first one is usually above the fold
+local image_count = 0
+
+-- Sets image title from alt text so it shows on hover, and the image's
+-- own size so the page does not shift as it loads. All but the first
+-- image load lazily.
 function Image(el)
   local alt = pandoc.utils.stringify(el.caption)
   if alt ~= "" then
     el.title = alt
+  end
+
+  local path = image_file(el.src)
+  if path and not el.attributes.width and not el.attributes.height then
+    local size = pandoc.image.size(read_file(path))
+    el.attributes.width = tostring(size.width)
+    el.attributes.height = tostring(size.height)
+  end
+
+  image_count = image_count + 1
+  if image_count > 1 and not el.attributes.loading then
+    el.attributes.loading = "lazy"
   end
   return el
 end
