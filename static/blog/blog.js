@@ -10,6 +10,14 @@
     });
   });
 
+  // Demo videos autoplay like a GIF, unless the reader asked for less motion
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach((video) => {
+      video.autoplay = false;
+      video.pause();
+    });
+  }
+
   // TOC highlighting
   const toc = document.querySelector('.toc');
   const article = document.querySelector('article');

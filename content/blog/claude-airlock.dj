@@ -8,7 +8,11 @@ tags: security, ai, python
 
 ## Introduction
 
-![A session in line mode: Claude hands two subagents the work, one profiles a slow endpoint and the other audits the dependencies. Their commands, the connections each one made with the process behind it, a refused Redis connection in red, an edit with its diff and the resource use all come line by line in the same stream, then the reply, what the turn cost, and the prompt](../images/claude-airlock/line-mode-demo.gif)
+``` =html
+<video src="../images/claude-airlock/line-mode-demo.mp4" width="1400" height="790"
+  autoplay loop muted playsinline controls
+  aria-label="A session in line mode: Claude hands two subagents the work, one profiles a slow endpoint and the other audits the dependencies. Their commands, the connections each one made with the process behind it, a refused Redis connection in red, an edit with its diff and the resource use all come line by line in the same stream, then the reply, what the turn cost, and the prompt"></video>
+```
 
 A few months ago I wrote about
 [sandboxing Claude Code with Docker](claude-docker-sandbox.html). It was
