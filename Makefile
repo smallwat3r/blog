@@ -6,6 +6,8 @@ BLOG_DJ := $(wildcard content/blog/*.dj)
 BLOG_HTML := $(patsubst content/%.dj,$(BUILD)/%.html,$(BLOG_DJ))
 
 ALL_HTML := $(BLOG_HTML) $(BUILD)/about.html $(BUILD)/cv.html $(BUILD)/index.html
+# A link preview card for every page, at .build/og/<path of the page>.png
+CARDS := $(patsubst content/%.dj,$(BUILD)/og/%.png,$(wildcard content/*.dj) $(BLOG_DJ))
 CV_PDF := $(BUILD)/cv.pdf
 CV_LASTMOD := $(shell awk '/^lastmod:/ { print $$2; exit }' content/cv.dj)
 
@@ -90,7 +92,14 @@ $(BUILD)/cv.typ: content/cv.dj pandoc/cv.typ pandoc/cv.lua | $(PANDOC_BIN)
 $(CV_PDF): $(BUILD)/cv.typ $(FONTS)/Inter-Regular.ttf | $(TYPST_BIN)
 	$(TYPST_BIN) compile --ignore-system-fonts --font-path $(FONTS) $< $@
 
-build: $(VENV_STAMP) $(ALL_HTML) $(CV_PDF)
+# Typst reads the title and tags from the page's frontmatter itself, so they
+# never pass through the shell
+$(BUILD)/og/%.png: content/%.dj templates/og.typ $(FONTS)/Inter-Regular.ttf | $(TYPST_BIN)
+	@mkdir -p $(dir $@)
+	$(TYPST_BIN) compile --root . --ignore-system-fonts --font-path $(FONTS) \
+	  --format png --ppi 72 --input src=/$< templates/og.typ $@
+
+build: $(VENV_STAMP) $(ALL_HTML) $(CV_PDF) $(CARDS)
 	$(PYTHON) build.py
 
 clean:

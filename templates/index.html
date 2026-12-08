@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/header.html" import site_header %}
+{% from "partials/card.html" import card_meta %}
 
 {% block description %}{{index.description}}{% endblock %}
 {% block canonical %}{{domain}}/{% endblock %}
@@ -11,6 +12,7 @@
     <meta property="og:description" content="{{index.description}}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{domain}}/">
+    {{ card_meta(index) }}
 {% endblock %}
 
 {% block structured_data %}

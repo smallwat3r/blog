@@ -19,7 +19,9 @@ too. Cloudflare runs the same `make` on deploy.
 ## Layout
 
 - `content/`, pages and blog posts in Djot
-- `templates/`, Jinja templates for pages, the feed and the sitemap
+- `templates/`, Jinja templates for pages, the feed and the sitemap, and
+  `og.typ`, which Typst renders into each page's link preview card from its
+  title and tags
 - `pandoc/`, Pandoc templates and Lua filters
 - `static/`, CSS, JS, fonts and images, copied as is
 - `build.py`, renders everything into `dist/`

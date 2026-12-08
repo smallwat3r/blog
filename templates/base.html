@@ -8,6 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{% block description %}{% endblock %}">
     <meta name="author" content="Matt Petiteau">
+    {#- max-image-preview:large lets Google show the large card, in Discover too #}
+    <meta name="robots" content="{% block robots %}max-image-preview:large{% endblock %}">
 {% set canonical_url %}{% block canonical %}{% endblock %}{% endset %}
 {% if canonical_url %}    <link rel="canonical" href="{{canonical_url}}">
 {% endif %}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/header.html" import site_header %}
+{% from "partials/card.html" import card_meta %}
 
 {% block description %}{{post.description}}{% endblock %}
 {% block canonical %}{{post.url}}{% endblock %}
@@ -14,7 +15,7 @@
     <meta property="article:published_time" content="{{post.date | iso}}">
     <meta property="article:modified_time" content="{{post.lastmod | iso}}">
     <meta property="article:author" content="Matt Petiteau">
-    <meta name="twitter:card" content="summary">
+    {{ card_meta(post) }}
     <meta name="twitter:title" content="{{post.title}}">
     <meta name="twitter:description" content="{{post.description}}">
 {% endblock %}
@@ -29,6 +30,7 @@
       "author": {"@type": "Person", "name": "Matt Petiteau"},
       "datePublished": {{post.date | iso | tojson}},
       "dateModified": {{post.lastmod | iso | tojson}},
+      "image": {{(domain ~ "/" ~ post.card) | tojson}},
       "url": {{post.url | tojson}}
     }
     </script>

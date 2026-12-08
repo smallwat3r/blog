@@ -37,6 +37,8 @@ class Content:
     lastmod: datetime
     body: str
     heading: str | Markup
+    # Link preview card, its path in both BUILD and DIST
+    card: str
     read_time: int = 0
     tags: tuple[str, ...] = ()
 
@@ -84,6 +86,9 @@ def collect_content(path: Path, prefix: str = "") -> Content:
             raise SystemExit(f"Error: {path} missing required field: {field}")
     slug = path.stem
     body = (BUILD / prefix / f"{slug}.html").read_text()
+    card = f"og/{prefix}{slug}.png"
+    if not (BUILD / card).is_file():
+        raise SystemExit(f"Error: {path} has no link preview card at {BUILD / card}")
     # Posts take their header from the title, pages from their own <h1>
     heading, body = (None, body) if prefix else split_heading(body)
     tags = tuple(t.strip() for t in meta.get("tags", "").split(",") if t.strip())
@@ -98,6 +103,7 @@ def collect_content(path: Path, prefix: str = "") -> Content:
         lastmod=lastmod,
         body=body,
         heading=heading or meta["title"],
+        card=card,
         read_time=calc_read_time(body),
         tags=tags,
     )
@@ -142,6 +148,11 @@ def build() -> None:
     index = collect_content(CONTENT / "index.dj")
     # The home page lists the posts, so it changes whenever one is published
     index = replace(index, lastmod=max([index.lastmod, *(p.date for p in posts)]))
+
+    # Only the cards of pages that still exist, not stale ones left in BUILD
+    for content in (*posts, *pages, index):
+        (DIST / content.card).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(BUILD / content.card, DIST / content.card)
 
     print("Building:")
     for post in posts:

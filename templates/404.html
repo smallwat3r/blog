@@ -4,9 +4,7 @@
 {% block description %}Page not found{% endblock %}
 {% block title %}Page not found - smallwat3r{% endblock %}
 
-{% block meta %}
-    <meta name="robots" content="noindex">
-{% endblock %}
+{% block robots %}noindex{% endblock %}
 
 {# absolute paths, a 404 can be served from any depth #}
 {% block stylesheet %}/style.css{% endblock %}
