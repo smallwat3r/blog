@@ -85,7 +85,7 @@ function CodeBlock(el)
   return {
     html('<div class="pre-wrapper">'),
     el,
-    html('<span class="copy-btn">copy</span>'),
+    html('<button type="button" class="copy-btn" aria-live="polite">copy</button>'),
     html('</div>')
   }
 end

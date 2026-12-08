@@ -1,12 +1,21 @@
 (function() {
-  // Copy button for code blocks
-  document.querySelectorAll('.pre-wrapper').forEach((wrapper) => {
-    wrapper.addEventListener('click', () => {
-      navigator.clipboard?.writeText(wrapper.querySelector('pre').textContent).then(() => {
-        const btn = wrapper.querySelector('.copy-btn');
-        btn.textContent = 'copied!';
-        setTimeout(() => btn.textContent = 'copy', 1500);
-      });
+  // Copy buttons for code blocks, removed where the clipboard API is missing
+  // (pages not served over HTTPS)
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    if (!navigator.clipboard) {
+      btn.remove();
+      return;
+    }
+    let timer;
+    const show = (label) => {
+      btn.textContent = label;
+      clearTimeout(timer);
+      timer = setTimeout(() => { btn.textContent = 'copy'; }, 1500);
+    };
+    btn.addEventListener('click', () => {
+      const pre = btn.closest('.pre-wrapper').querySelector('pre');
+      navigator.clipboard.writeText(pre.textContent)
+        .then(() => show('copied!'), () => show('copy failed'));
     });
   });
 
