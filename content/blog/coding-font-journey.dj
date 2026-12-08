@@ -27,7 +27,7 @@ felt like a luxury, and eventually putting together my own.
 I started programming on Windows, writing Visual Basic in the stock
 IDE, then moving to PyCharm for Python. The default font was
 [Consolas](https://en.wikipedia.org/wiki/Consolas),
-Microsoft's ClearType-optimized monospace designed by Luc(as)
+Microsoft's ClearType-optimised monospace designed by Luc(as)
 de Groot and released in 2006. It shipped with Vista and
 quickly became the standard coding font on Windows.
 
@@ -65,7 +65,7 @@ the right combination. Minimal interface, sharp text, no distractions.
 
 Apple eventually replaced Monaco with
 [Menlo](https://en.wikipedia.org/wiki/Menlo_%28typeface%29) as the system
-monospace, which itself is a customized
+monospace, which itself is a customised
 [DejaVu Sans Mono](https://dejavu-fonts.github.io/). Then came
 [SF Mono](https://developer.apple.com/fonts/), Apple's own take on
 a modern coding font. Both are
@@ -110,7 +110,7 @@ Then I discovered
 paid typeface by Matthew Butterick. It is a coding font with the DNA
 of a text face, inspired by typewriter fonts but refined for modern
 screens. It comes in three variants: Code (monospace), Poly
-(proportional), and Text (also proportional but optimized for body
+(proportional), and Text (also proportional but optimised for body
 text). I bit the bullet and paid for the Code variant.
 
 ![Sample text rendered in Triplicate Code](../images/coding-font-journey/triplicate.webp)
@@ -290,7 +290,7 @@ before I inevitably circle back to Monaco again :)
 
 Looking back, the pattern is clear. I have always been drawn to fonts
 that feel intentional, fonts where someone made deliberate choices
-about how each character should look rather than optimizing for
+about how each character should look rather than optimising for
 maximum neutrality.
 
 The font you code in does not make you a better programmer. But it

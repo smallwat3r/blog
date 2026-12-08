@@ -28,13 +28,13 @@ design choices.
 
 ## I. The layout
 
-The letter arrangement is heavily customized for my workflow and optimized for
+The letter arrangement is heavily customised for my workflow and optimised for
 English. I started with [Colemak-DH](https://colemakmods.github.io/mod-dh/),
 then moved to [Canary](https://github.com/Apsu/Canary), then
 [Graphite](https://github.com/rdavison/graphite-layout). Eventually I decided to
 create my own layout, borrowing ideas from all three.
 
-The layout prioritizes minimizing pinky strain. Every key on the home row and
+The layout prioritises minimising pinky strain. Every key on the home row and
 bottom row does double duty through tap-hold:
 
 ```
@@ -76,7 +76,7 @@ The keymap has 11 (!) layers total. Here\'s what each one does:
   combos on F7-F9.
 - **SYS** (hold [N]{.kbd} or [Backspace]{.kbd}), mouse control, media playback,
   volume, brightness, and zoom.
-- **ROS** (hold [G]{.kbd}), a specialized layer for controlling robots via ROS2
+- **ROS** (hold [G]{.kbd}), a specialised layer for controlling robots via ROS2
   `teleop_twist_keyboard`.
 - **UNI** (hold [P]{.kbd}), French accented characters and special symbols like
   guillemets.
@@ -216,7 +216,8 @@ symbol:
 
 This allows fast typing without fighting the layer system.
 
-## V. Custom tap-hold behavior
+{#v-custom-tap-hold-behavior}
+## V. Custom tap-hold behaviour
 
 Some keys need special tap-hold logic that QMK doesn\'t provide out of the box.
 The [R]{.kbd}+[S]{.kbd} combo is a good example:
@@ -368,7 +369,7 @@ case MK_SEL_LINE:
 
 ### c) Sentence case
 
-Another Getreuer feature. Automatically capitalizes the first letter after
+Another Getreuer feature. Automatically capitalises the first letter after
 sentence-ending punctuation. Useful for prose, toggled off for code.
 
 ### d) Autocorrect

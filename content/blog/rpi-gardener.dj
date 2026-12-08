@@ -64,7 +64,7 @@ The system uses two microcontrollers working together:
 
 ### a) Why both a Pico and a Raspberry Pi?
 
-The Raspberry Pi 4 lacks analog-to-digital converter (ADC) inputs, which are
+The Raspberry Pi 4 lacks analogue-to-digital converter (ADC) inputs, which are
 required to read capacitive soil moisture sensors. A common solution is to add
 an external ADC module (like the ADS1115) to the RPi's I2C bus. However, I
 already had a Pico lying around from a previous project, so why not put it to
@@ -117,7 +117,7 @@ The Pico sits directly on the HAT and connects to the RPi via USB for serial
 communication. Its USB port remains accessible at the board edge for firmware
 updates.
 
-Two separate I2C buses keep things organized: the RPi's bus (GPIO2/GPIO3) handles
+Two separate I2C buses keep things organised: the RPi's bus (GPIO2/GPIO3) handles
 the main OLED and LCD, while the Pico's bus (GP0/GP1) drives its own OLED. This
 avoids address conflicts and keeps the microcontrollers independent.
 
@@ -523,7 +523,7 @@ def _is_spike(self, plant_id: int, moisture: float) -> bool:
     return delta > self._spike_threshold
 ```
 
-Only spikes toward 100% are rejected. Legitimate increases after watering (which
+Only spikes towards 100% are rejected. Legitimate increases after watering (which
 can be sudden) are allowed. Anomalous readings are marked but still logged for
 debugging, and the baseline isn't updated with spike values.
 

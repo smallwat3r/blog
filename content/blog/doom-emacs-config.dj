@@ -67,7 +67,7 @@ real power is that you can write your own modules following the same structure.
 My personal modules live in `modules/smallwat3r/`. Each handles a specific
 concern. The ones ending in `-ext` are extensions of existing Doom modules:
 
-- **evil-ext**, Evil mode customizations and cursor colors
+- **evil-ext**, Evil mode customisations and cursor colours
 - **git-ext**, Magit tweaks and SSH options for Git
 - **terminal**, vterm configuration and TRAMP helpers
 - **modeline**, custom mode-line with buffer count and search counter
@@ -82,7 +82,7 @@ The full list is in my [doom init file [(7e20928)]{.commit}](https://github.com/
 
 ## III. Visual configuration
 
-A core principle of my config is reducing visual clutter. Simple colors, a
+A core principle of my config is reducing visual clutter. Simple colours, a
 minimal mode-line, a stripped-down dashboard. Everything is designed to stay out
 of the way and let the code be the focus.
 
@@ -90,7 +90,7 @@ I use a custom theme called
 [creamy](https://github.com/smallwat3r/emacs-creamy-theme), a warm, minimal
 theme designed to reduce visual noise and make long coding sessions easier on
 the eyes. It softens the harsh edges of typical syntax highlighting by stripping
-away excess color, leaving only the essential elements subtly emphasized. The
+away excess colour, leaving only the essential elements subtly emphasised. The
 result is a calm, focused editing experience, gentle on the eyes, yet readable
 and expressive where it counts. The font is [Triplicate A
 Code](https://mbtype.com/fonts/triplicate/), a proportional monospace font
@@ -144,7 +144,7 @@ count, useful for knowing how many files you have open:
 '(:eval (format "  b(%s)" (my/number-of-buffers)))
 ```
 
-Line numbers get colorized every 5th line, making it easy to estimate jump
+Line numbers get colourised every 5th line, making it easy to estimate jump
 distances when using relative line numbers:
 
 ```lisp
@@ -155,9 +155,10 @@ distances when using relative line numbers:
   '(line-number-minor-tick :foreground "orange" :weight bold))
 ```
 
-## IV. Evil mode customization
+{#iv-evil-mode-customization}
+## IV. Evil mode customisation
 
-Evil mode (Vim emulation) gets several tweaks. Cursor colors indicate the
+Evil mode (Vim emulation) gets several tweaks. Cursor colours indicate the
 current state at a glance:
 
 ```lisp
@@ -263,7 +264,8 @@ TRAMP\'s completion with all configured hosts:
   (find-file (read-file-name "Pick target: " "/ssh:")))
 ```
 
-### c) TRAMP optimizations
+{#c-tramp-optimizations}
+### c) TRAMP optimisations
 
 TRAMP can be slow out of the box. These settings help:
 
@@ -456,7 +458,7 @@ distracting, so it\'s triggered explicitly when needed:
 
 ## IX. Utility functions
 
-Custom helper functions live in `autoload/`, organized by purpose. Doom
+Custom helper functions live in `autoload/`, organised by purpose. Doom
 automatically loads these when called.
 
 ### a) Buffer management

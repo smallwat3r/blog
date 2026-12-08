@@ -11,7 +11,7 @@ After years of daily-driving [Doom Emacs](https://github.com/doomemacs/doomemacs
 I wrote about my [Doom configuration](doom-emacs-config.html) not long ago. That
 article was meant to be a snapshot of a mature setup, but writing it forced me
 to confront something I had been avoiding: I no longer understood large parts
-of my own editor. Doom had become a black box with my customizations bolted on
+of my own editor. Doom had become a black box with my customisations bolted on
 top.
 
 So I started over. Not with another distribution, but with a blank `init.el`
@@ -30,7 +30,7 @@ from day one, and its module system is genuinely well-designed. Doom is
 already lightweight compared to other distributions, and its modular
 config makes it even lighter, you only enable what you actually use.
 
-But after years of customizing, I realized the issue was not with Doom. It
+But after years of customising, I realised the issue was not with Doom. It
 was with me. I love tweaking my config, shaping it around my personal
 workflows, and endlessly refining how things work. My config had grown into
 hundreds of lines of overrides, workarounds, and hooks layered on top of
@@ -157,7 +157,7 @@ and skipping the regex matching on every `load` and `require` adds up:
                   sw-file-name-handler-alist)))
 ```
 
-After startup, we need to restore sensible GC behavior, but Emacs' default
+After startup, we need to restore sensible GC behaviour, but Emacs' default
 threshold (800KB) is too aggressive for a modern config and causes frequent
 pauses during normal use.
 [GCMH](https://melpa.org/#/gcmh)
@@ -178,10 +178,11 @@ scaled by the delay factor:
 The result is that you never notice GC happening. It runs when you pause
 to think, not when you are typing or scrolling.
 
-### b) Deferred initialization hooks
+{#b-deferred-initialization-hooks}
+### b) Deferred initialisation hooks
 
 This idea is borrowed from Doom, which has similar hooks for staging
-initialization. Three custom hooks defer work until it is actually needed:
+initialisation. Three custom hooks defer work until it is actually needed:
 
 ```lisp
 (defvar sw-first-input-hook nil
@@ -251,17 +252,17 @@ are typing, which keeps things smooth in large files:
 ## V. Visual philosophy
 
 My philosophy here is: show nothing unless it earns its place. No fringe,
-no scroll bars, no menu bar, no tool bar. The frame is maximized with 1px
+no scroll bars, no menu bar, no tool bar. The frame is maximised with 1px
 window dividers and nothing else. This might not be for everyone, but it
 helps me focus on only one thing: the actual code.
 
 ### a) Theme and fonts
 
 I use [creamy](https://github.com/smallwat3r/emacs-creamy-theme), the same
-warm, minimal theme from my Doom setup. It strips away excess color and
-emphasizes only the essentials. For late-night sessions,
+warm, minimal theme from my Doom setup. It strips away excess colour and
+emphasises only the essentials. For late-night sessions,
 [warm-mode](https://github.com/smallwat3r/emacs-warm-mode) adds a subtle
-warm tint and dims colors. It is a package I wrote recently that shifts
+warm tint and dims colours. It is a package I wrote recently that shifts
 RGB values at runtime, reducing blue light and dimming brightness across
 all faces. It works with any theme without requiring theme-specific
 configuration:
@@ -336,7 +337,7 @@ mode-line area.
 
 When there is only one window, the mode-line is hidden entirely. When
 multiple windows exist, it becomes a thin colored bar, red for active,
-dark gray for inactive, just enough to distinguish which window has focus:
+dark grey for inactive, just enough to distinguish which window has focus:
 
 ```lisp
 (defun sw--update-mode-line-visibility ()
@@ -621,7 +622,7 @@ Eat's message handler protocol:
                     proc tramp-prefix)))))))))
 ```
 
-The initialization polls every 100ms, looking for a shell prompt before
+The initialisation polls every 100ms, looking for a shell prompt before
 sending the `e` function definition. This avoids the race condition where
 the shell is not ready to receive input yet, a problem that plagued the
 vterm approach.
@@ -1064,7 +1065,7 @@ stops at each boundary:
 ## Wrapping up
 
 This configuration keeps evolving with my workflow, and that is the point.
-Unlike Doom, where the framework owned most of the behavior and I was
+Unlike Doom, where the framework owned most of the behaviour and I was
 patching around the edges, everything here is mine. When something breaks,
 the fix lives in my code, not in a module interaction I never fully
 understood.
@@ -1090,4 +1091,4 @@ how little you actually need.
 - [Creamy theme](https://github.com/smallwat3r/emacs-creamy-theme), the
   warm, paper-like theme
 - [Warm mode](https://github.com/smallwat3r/emacs-warm-mode), night-time
-  color warmth
+  colour warmth

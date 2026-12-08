@@ -1,6 +1,6 @@
 ---
 title: Making ZSH fast
-description: Practical techniques to get ZSH startup under 30ms. Covers bytecode compilation, deferred initialization, replacing external plugins, optimizing the git prompt, and profiling.
+description: Practical techniques to get ZSH startup under 30ms. Covers bytecode compilation, deferred initialisation, replacing external plugins, optimising the git prompt, and profiling.
 date: 2026-02-10T10:00
 tags: shell
 ---
@@ -39,7 +39,7 @@ loading them in expensive ways.
 
 ## II. Measuring
 
-You can not optimize what you can not measure. ZSH ships with two
+You can not optimise what you can not measure. ZSH ships with two
 useful tools for this.
 
 ### a) `time` and `timezsh`
@@ -177,11 +177,12 @@ free, just a file stat comparison.
 Compilation also applies to the completion dump file (`.zcompdump`),
 which is one of the more expensive files to parse.
 
-## IV. Deferred initialization
+{#iv-deferred-initialization}
+## IV. Deferred initialisation
 
-The single biggest optimization is deferring work that does not need to
+The single biggest optimisation is deferring work that does not need to
 happen before the first prompt appears. ZSH's `precmd` hook runs just
-before each prompt is drawn. By scheduling initialization there, the
+before each prompt is drawn. By scheduling initialisation there, the
 shell becomes interactive immediately, and the setup finishes in the
 background of the first prompt render.
 
@@ -277,7 +278,7 @@ add-zsh-hook precmd __deferred_work
 ```
 
 Register a `precmd` hook, do the work on first prompt, then unhook and
-clean up. No ongoing cost after initialization, and the function is
+clean up. No ongoing cost after initialisation, and the function is
 removed from memory.
 
 ## V. The prompt
@@ -419,7 +420,7 @@ the prompt to a single git command in the common case.
 I used [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) for years, and it's very good. But it
 does far more than I need or use, with full syntax analysis, dozens of
 token types, and path validation. For my use case, a fraction of its
-functionality is enough. You can hook in lots of colors and rules, but I like to keep things
+functionality is enough. You can hook in lots of colours and rules, but I like to keep things
 minimal.
 
 I replaced it with ~60 lines of custom highlighting
@@ -509,7 +510,7 @@ movement and window resizes. Without the cache check, the highlighting
 logic would run on every keystroke even when nothing changed.
 
 The result: no external dependencies, no plugin manager, no slow
-initialization, and highlighting that covers the dangerous patterns
+initialisation, and highlighting that covers the dangerous patterns
 (`rm`, `sudo`), unknown commands, and quoted strings as nice visual
 indicators.
 
@@ -570,7 +571,7 @@ actively hurt:
 **Plugin managers.** Don't get me wrong, tools like [Oh My Zsh](https://ohmyz.sh/), [Prezto](https://github.com/sorin-ionescu/prezto),
 or [zinit](https://github.com/zdharma-continuum/zinit) are really good and helpful, specially if you want something
 nice and pretty that works out of the box. But they add their own
-initialization overhead. If you're loading a handful of features,
+initialisation overhead. If you're loading a handful of features,
 writing them yourself could often be faster, as you only use what you
 actually need, and gives you complete control over when things load.
 
@@ -662,7 +663,7 @@ have a lot of fun doing...
 ## Wrapping up
 
 The techniques here are not exotic. Bytecode compilation, deferred
-initialization, precmd hooks, conditional loading, and caching. None
+initialisation, precmd hooks, conditional loading, and caching. None
 of them are new ideas. The key is applying them systematically:
 measure, find the bottleneck, defer or eliminate it, measure again.
 

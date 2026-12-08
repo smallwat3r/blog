@@ -1,6 +1,6 @@
 ---
 title: A modular ZSH setup
-description: A walkthrough of my modular ZSH configuration. Covers performance optimizations, custom prompt with git status, completion system, plugins, and tool-specific helpers.
+description: A walkthrough of my modular ZSH configuration. Covers performance optimisations, custom prompt with git status, completion system, plugins, and tool-specific helpers.
 date: 2025-12-01T09:15
 lastmod: 2026-02-01T12:00
 tags: shell
@@ -33,7 +33,7 @@ there so they're available everywhere, not just in terminals.
 Files are numbered to control load order. `05-helpers.zsh` loads first with
 shared utilities, `10-general.zsh` sets shell options, and
 `90-bind-rationalise-dots.zsh` runs last (it needs to override the default dot
-behavior after everything else is loaded).
+behaviour after everything else is loaded).
 
 A loader function iterates through directories and sources files:
 
@@ -328,7 +328,7 @@ __tag() {
 tag() { _PROMPT_TAG="$1" }
 ```
 
-Run `tag production` and your prompt shows `[PRODUCTION]` in bright colors.
+Run `tag production` and your prompt shows `[PRODUCTION]` in bright colours.
 Useful when you have multiple terminals open for different environments.
 
 ## V. Performance
@@ -347,9 +347,10 @@ _zsh_compile_if_needed() {
 }
 ```
 
-### b) Lazy completion initialization
+{#b-lazy-completion-initialization}
+### b) Lazy completion initialisation
 
-The completion system is expensive to initialize. Instead of running `compinit`
+The completion system is expensive to initialise. Instead of running `compinit`
 fully on every startup, the dump is cached and compiled to bytecode for faster
 loading:
 
@@ -406,7 +407,7 @@ Average: 41 ms
 Two plugins loaded from system locations (no plugin manager):
 
 - **zsh-autosuggestions**, shows history-based suggestions as you type
-- **zsh-syntax-highlighting**, colors commands and highlights errors
+- **zsh-syntax-highlighting**, colours commands and highlights errors
 
 A loader function probes OS-specific paths to find and source each plugin:
 
@@ -469,7 +470,7 @@ export GIT_SSH_COMMAND='ssh -4 \
 
 ### b) FZF with ripgrep
 
-[FZF](https://github.com/junegunn/fzf) uses [ripgrep](https://github.com/BurntSushi/ripgrep) as backend and has minimal colors:
+[FZF](https://github.com/junegunn/fzf) uses [ripgrep](https://github.com/BurntSushi/ripgrep) as backend and has minimal colours:
 
 ```zsh
 bindkey '^W' fzf-history-widget  # Ctrl+W for history
@@ -596,7 +597,7 @@ mkdir -p "$@" && cd "$@" || return
 The philosophy behind this configuration is to rely on ZSH\'s built-in features
 rather than frameworks or heavy extensions. No Oh My Zsh, no [Prezto](https://github.com/sorin-ionescu/prezto), no plugin
 managers. Just plain shell scripts that I understand and control. Keep it
-simple, keep it fast, and customize it precisely to my workflow.
+simple, keep it fast, and customise it precisely to my workflow.
 
 ## Links
 

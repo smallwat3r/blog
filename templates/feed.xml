@@ -4,7 +4,7 @@
     <title>{{ index.title }}</title>
     <link>{{ domain }}/</link>
     <description>{{ index.description }}</description>
-    <language>en</language>
+    <language>en-gb</language>
     <atom:link href="{{ domain }}/feed.xml" rel="self" type="application/rss+xml"/>
 {% for post in posts %}
     <item>
