@@ -13,7 +13,8 @@ make clean    # removes all build output
 
 You need Python 3 and make. Pandoc and [Typst](https://typst.app/) are used
 from the `PATH`, or downloaded into `.build/bin` if missing (Linux x86_64
-only). Cloudflare runs the same `make` on deploy.
+only). A pandoc older than 3.1.12 cannot read djot, so it is downloaded then
+too. Cloudflare runs the same `make` on deploy.
 
 ## Layout
 

@@ -11,7 +11,9 @@ CV_LASTMOD := $(shell awk '/^lastmod:/ { print $$2; exit }' content/cv.dj)
 
 PANDOC_VERSION := 3.10.2
 PANDOC_SHA256 := c7edd535941c48be6a362081a748272837de81ae11777202d9c341d3d8261c9a
-PANDOC_BIN := $(shell command -v pandoc || echo $(BUILD)/bin/pandoc)
+# The pandoc on the PATH only if it reads djot (3.1.12 and later)
+PANDOC_BIN := $(shell p=$$(command -v pandoc) && $$p --list-input-formats | grep -qx djot \
+  && echo $$p || echo $(BUILD)/bin/pandoc)
 PANDOC := $(PANDOC_BIN) -f djot -t html
 BLOG_OPTS := --toc -s --template=pandoc/template.html --lua-filter=pandoc/blog.lua
 
