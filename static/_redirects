@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects. The post list is the home page, so a post URL
+# trimmed back to /blog lands there rather than on a 404.
+/blog  /  301
+/blog/ /  301
