@@ -4,11 +4,12 @@
 import re
 import shutil
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from email.utils import format_datetime
 from math import ceil
 from operator import attrgetter
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup
@@ -19,6 +20,8 @@ BUILD = Path(".build")
 STATIC = Path("static")
 TEMPLATES = Path("templates")
 DIST = Path("dist")
+# Frontmatter times without an offset are London time
+TIMEZONE = ZoneInfo("Europe/London")
 
 LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
 
@@ -29,8 +32,8 @@ class Content:
     url: str
     title: str
     description: str
-    date: str
-    lastmod: str
+    date: datetime
+    lastmod: datetime
     body: str
     heading: str | Markup
     read_time: int = 0
@@ -41,6 +44,15 @@ def calc_read_time(html: str) -> int:
     """Calculate read time in minutes from HTML content (~200 wpm)."""
     text = re.sub(r"<[^>]+>", "", html)
     return ceil(len(text.split()) / 200)
+
+
+def parse_date(path: Path, value: str) -> datetime:
+    """Parse a frontmatter date, in London time unless it carries an offset."""
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        raise SystemExit(f"Error: {path} has an invalid date: {value!r}") from None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=TIMEZONE)
 
 
 def split_heading(body: str) -> tuple[Markup | None, str]:
@@ -66,8 +78,7 @@ def parse_frontmatter(path: Path) -> dict[str, str]:
 def collect_content(path: Path, prefix: str = "") -> Content:
     """Collect metadata and body from a content file."""
     meta = parse_frontmatter(path)
-    required = ("title", "description", "date") if prefix else ("title", "description")
-    for field in required:
+    for field in ("title", "description", "date"):
         if field not in meta:
             raise SystemExit(f"Error: {path} missing required field: {field}")
     slug = path.stem
@@ -75,14 +86,15 @@ def collect_content(path: Path, prefix: str = "") -> Content:
     # Posts take their header from the title, pages from their own <h1>
     heading, body = (None, body) if prefix else split_heading(body)
     tags = tuple(t.strip() for t in meta.get("tags", "").split(",") if t.strip())
-    date = meta.get("date", "")
+    date = parse_date(path, meta["date"])
+    lastmod = parse_date(path, meta["lastmod"]) if "lastmod" in meta else date
     return Content(
         slug=slug,
         url=f"{DOMAIN}/{prefix}{slug}",
         title=meta["title"],
         description=meta["description"],
         date=date,
-        lastmod=meta.get("lastmod", date),
+        lastmod=lastmod,
         body=body,
         heading=heading or meta["title"],
         read_time=calc_read_time(body),
@@ -95,12 +107,11 @@ def create_jinja_env() -> Environment:
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True)
     env.globals["domain"] = DOMAIN
     env.globals["year"] = datetime.now().year
-    env.filters["date_display"] = lambda d: datetime.fromisoformat(d).strftime("%d %b %Y")
-    env.filters["date_short"] = lambda d: d.split("T")[0]
-    env.filters["date_month"] = lambda d: datetime.fromisoformat(d).strftime("%B %Y")
-    env.filters["rfc822"] = lambda d: format_datetime(
-        datetime.fromisoformat(d).replace(tzinfo=timezone.utc)
-    )
+    env.filters["date_display"] = lambda d: d.strftime("%d %b %Y")
+    env.filters["date_short"] = lambda d: d.date().isoformat()
+    env.filters["date_month"] = lambda d: d.strftime("%B %Y")
+    env.filters["iso"] = lambda d: d.isoformat()
+    env.filters["rfc822"] = format_datetime
     return env
 
 

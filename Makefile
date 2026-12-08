@@ -40,9 +40,10 @@ all: build
 PY_VERSION := $(shell python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
 VENV_STAMP := $(VENV)/.deps-$(PY_VERSION)
 
-$(VENV_STAMP):
-	$(PYTHON) -c 'import jinja2' 2>/dev/null \
-	  || { python3 -m venv $(VENV) && $(PYTHON) -m pip install -q jinja2; }
+# tzdata, for build images without a system time zone database
+$(VENV_STAMP): Makefile
+	$(PYTHON) -c 'import jinja2, tzdata' 2>/dev/null \
+	  || { python3 -m venv $(VENV) && $(PYTHON) -m pip install -q jinja2 tzdata; }
 	touch $@
 
 # Cloudflare's build image has no pandoc, grab the static binary
