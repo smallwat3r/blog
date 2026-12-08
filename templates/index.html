@@ -17,13 +17,27 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Matt Petiteau",
-      "url": "https://smallwat3r.com",
-      "email": "matt@smallwat3r.com",
-      "sameAs": [
-        "https://github.com/smallwat3r",
-        "https://www.linkedin.com/in/smallwat3r"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://smallwat3r.com/#website",
+          "name": "smallwat3r",
+          "alternateName": "Matt Petiteau's blog",
+          "url": "https://smallwat3r.com/",
+          "inLanguage": "en-GB",
+          "author": {"@id": "https://smallwat3r.com/#person"}
+        },
+        {
+          "@type": "Person",
+          "@id": "https://smallwat3r.com/#person",
+          "name": "Matt Petiteau",
+          "url": "https://smallwat3r.com",
+          "email": "matt@smallwat3r.com",
+          "sameAs": [
+            "https://github.com/smallwat3r",
+            "https://www.linkedin.com/in/smallwat3r"
+          ]
+        }
       ]
     }
     </script>
