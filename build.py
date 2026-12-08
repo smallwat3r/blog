@@ -24,6 +24,7 @@ DIST = Path("dist")
 TIMEZONE = ZoneInfo("Europe/London")
 
 LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
+TOC = re.compile(r'<nav class="toc".*?</nav>', re.DOTALL)
 
 
 @dataclass
@@ -41,8 +42,8 @@ class Content:
 
 
 def calc_read_time(html: str) -> int:
-    """Calculate read time in minutes from HTML content (~200 wpm)."""
-    text = re.sub(r"<[^>]+>", "", html)
+    """Calculate read time in minutes from HTML content (~200 wpm), without the TOC."""
+    text = re.sub(r"<[^>]+>", "", TOC.sub("", html))
     return ceil(len(text.split()) / 200)
 
 
