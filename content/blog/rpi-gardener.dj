@@ -151,11 +151,11 @@ makes it cleaner and more reliable for long-term use.
 ## III. Software architecture
 
 The software follows a microservices pattern, with multiple processes
-coordinated by [supervisord](http://supervisord.org/) inside a single
+coordinated by [supervisord](https://supervisord.org/) inside a single
 [Docker](https://www.docker.com/) container.
 
 Eight services run concurrently: two polling services (one for the DHT22 sensor,
-one for Pico serial), the [Starlette](https://www.starlette.io/) web server, a notification dispatcher, a
+one for Pico serial), the [Starlette](https://starlette.dev/) web server, a notification dispatcher, a
 smart plug controller, two display renderers (OLED and LCD), and a cron job for
 database cleanup.
 

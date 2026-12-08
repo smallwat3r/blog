@@ -994,7 +994,7 @@ and no inlay hints:
 
 [Eglot-booster](https://github.com/jdtsmith/eglot-booster) wraps
 LSP communication through
-[emacs-lsp-booster](https://github.com/nickel-angel/emacs-lsp-booster),
+[emacs-lsp-booster](https://github.com/blahgeek/emacs-lsp-booster),
 a Rust binary that handles IO buffering:
 
 ```lisp
