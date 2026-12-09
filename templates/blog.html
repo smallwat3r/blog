@@ -24,13 +24,15 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Article",
+      "@type": "BlogPosting",
       "headline": {{post.title | tojson}},
       "description": {{post.description | tojson}},
-      "author": {"@type": "Person", "name": "Matt Petiteau"},
+      "author": {"@type": "Person", "name": "Matt Petiteau", "url": {{(domain ~ "/about") | tojson}}},
       "datePublished": {{post.date | iso | tojson}},
       "dateModified": {{post.lastmod | iso | tojson}},
       "image": {{(domain ~ "/" ~ post.card) | tojson}},
+      "keywords": {{post.tags | list | tojson}},
+      "inLanguage": "en-GB",
       "url": {{post.url | tojson}}
     }
     </script>
