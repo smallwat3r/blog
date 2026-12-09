@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{{ index.title }}</title>
-    <link>{{ domain }}/</link>
-    <description>{{ index.description }}</description>
+    <title>{{ title }}</title>
+    <link>{{ link }}</link>
+    <description>{{ description }}</description>
     <language>en-gb</language>
-    <atom:link href="{{ domain }}/feed.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>{{ updated | rfc822 }}</lastBuildDate>
+    <atom:link href="{{ self_url }}" rel="self" type="application/rss+xml"/>
 {% for post in posts %}
     <item>
       <title>{{ post.title }}</title>
       <link>{{ post.url }}</link>
       <guid>{{ post.url }}</guid>
       <description>{{ post.description }}</description>
+{% for tag in post.tags %}
+      <category>{{ tag }}</category>
+{% endfor %}
       <pubDate>{{ post.date | rfc822 }}</pubDate>
     </item>
 {% endfor %}

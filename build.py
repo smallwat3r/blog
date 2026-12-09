@@ -25,6 +25,8 @@ TIMEZONE = ZoneInfo("Europe/London")
 
 LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
 TOC = re.compile(r'<nav class="toc".*?</nav>', re.DOTALL)
+# Tags name feed files and go in URLs, so they stay plain
+TAG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 @dataclass
@@ -92,6 +94,12 @@ def collect_content(path: Path, prefix: str = "") -> Content:
     # Posts take their header from the title, pages from their own <h1>
     heading, body = (None, body) if prefix else split_heading(body)
     tags = tuple(t.strip() for t in meta.get("tags", "").split(",") if t.strip())
+    for tag in tags:
+        if not TAG.fullmatch(tag):
+            raise SystemExit(
+                f"Error: {path} has an invalid tag {tag!r}, "
+                "use lowercase letters, digits and hyphens"
+            )
     date = parse_date(path, meta["date"])
     lastmod = parse_date(path, meta["lastmod"]) if "lastmod" in meta else date
     return Content(
@@ -126,6 +134,28 @@ def write(path: str, content: str) -> None:
     """Write content to dist."""
     (DIST / path).write_text(content)
     print(f"  {path}")
+
+
+def write_feed(
+    env: Environment,
+    path: str,
+    posts: list[Content],
+    *,
+    title: str,
+    description: str,
+    link: str,
+    updated: datetime,
+) -> None:
+    """Write an RSS feed of posts to dist, updated being when it last changed."""
+    feed = env.get_template("feed.xml").render(
+        posts=posts,
+        title=title,
+        description=description,
+        link=link,
+        self_url=f"{DOMAIN}/{path}",
+        updated=updated,
+    )
+    write(path, feed)
 
 
 def build() -> None:
@@ -178,7 +208,28 @@ def build() -> None:
         ),
     )
     write("404.html", env.get_template("404.html").render())
-    write("feed.xml", env.get_template("feed.xml").render(posts=posts, index=index))
+    write_feed(
+        env,
+        "feed.xml",
+        posts,
+        title=index.title,
+        description=index.description,
+        link=f"{DOMAIN}/",
+        updated=index.lastmod,
+    )
+    # A feed per tag, for aggregators that only want one topic
+    (DIST / "feeds").mkdir()
+    for tag in all_tags:
+        tagged = [p for p in posts if tag in p.tags]
+        write_feed(
+            env,
+            f"feeds/{tag}.xml",
+            tagged,
+            title=f"{index.title} ({tag})",
+            description=f"Posts tagged {tag} on {index.title}.",
+            link=f"{DOMAIN}/?tags={tag}",
+            updated=max(p.date for p in tagged),
+        )
 
     shutil.make_archive("dist", "zip", DIST)
     print("Done")
