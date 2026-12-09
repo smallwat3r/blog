@@ -392,7 +392,7 @@ nobody's standard.
 
 ## VII. Emacs integration
 
-Since this lives in my [Emacs config](vanilla-emacs-config.html), there
+Since this lives in my [Emacs config](vanilla-emacs-config), there
 is a thin layer of glue. [claude-code.el](https://github.com/stevemolitor/claude-code.el)
 simply points at the wrapper script instead of the `claude` binary:
 

@@ -8,7 +8,7 @@ tags: emacs
 ## Introduction
 
 After years of daily-driving [Doom Emacs](https://github.com/doomemacs/doomemacs),
-I wrote about my [Doom configuration](doom-emacs-config.html) not long ago. That
+I wrote about my [Doom configuration](doom-emacs-config) not long ago. That
 article was meant to be a snapshot of a mature setup, but writing it forced me
 to confront something I had been avoiding: I no longer understood large parts
 of my own editor. Doom had become a black box with my customisations bolted on
@@ -596,7 +596,7 @@ Bound to [C-,]{.kbd} in both normal and insert states.
 When opening an Eat buffer on a remote TRAMP connection, a hook injects
 an `e` shell function that opens remote files in local Emacs buffers.
 The approach is similar to what I had with
-[vterm in Doom](doom-emacs-config.html#d-remote-file-editing-from-shell),
+[vterm in Doom](doom-emacs-config#d-remote-file-editing-from-shell),
 but adapted for
 Eat's message handler protocol:
 
@@ -868,7 +868,7 @@ Emacs Lisp gets eval commands.
 
 ### b) Window navigation
 
-I use a [non-standard keyboard layout](qmk-keymap-smallcat.html#i-the-layout), so
+I use a [non-standard keyboard layout](qmk-keymap-smallcat#i-the-layout), so
 window navigation needs both HJKL and YNAE bindings. A helper
 generates both from a single call:
 
@@ -1085,7 +1085,7 @@ how little you actually need.
 
 - [My Emacs config [(5570fb3)]{.commit}](https://github.com/smallwat3r/emacs/tree/5570fb3),
   the full vanilla Emacs configuration
-- [Doom Emacs config](doom-emacs-config.html), the previous setup this
+- [Doom Emacs config](doom-emacs-config), the previous setup this
   replaces
 - [Elpaca](https://github.com/progfolio/elpaca), the package manager
 - [Creamy theme](https://github.com/smallwat3r/emacs-creamy-theme), the

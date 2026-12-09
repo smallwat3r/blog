@@ -15,7 +15,7 @@ tags: security, ai, python
 ```
 
 A few months ago I wrote about
-[sandboxing Claude Code with Docker](claude-docker-sandbox.html). It was
+[sandboxing Claude Code with Docker](claude-docker-sandbox). It was
 a bash script of about 300 lines that ran Claude in a locked-down
 container, with only the current project mounted.
 
@@ -636,5 +636,5 @@ to see better. But it is fun to work on, and already great to use.
   the features and how to add your own
 - [Known limits](https://github.com/smallwat3r/claude-airlock/tree/dc4c79d#known-limits),
   what the sandbox does not protect against
-- [Sandboxing Claude Code with Docker](claude-docker-sandbox.html), the
+- [Sandboxing Claude Code with Docker](claude-docker-sandbox), the
   previous post, where this started

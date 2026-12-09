@@ -43,6 +43,8 @@ Your content here.
 ```
 
 Images go in `static/images/<slug>/`, the build fails if a post links one that
-is missing. `static/_headers` sets the response headers, Content-Security-Policy
+is missing. Link other posts by slug, `[text](fast-zsh)` or
+`[text](fast-zsh#section)`, the build fails on a link to a missing post or one
+ending in `.html`. `static/_headers` sets the response headers, Content-Security-Policy
 included, so allow any new third-party script or embed there. `static/_redirects`
 holds the redirects.

@@ -5,7 +5,7 @@
 --   Image: Copies alt text to title, adds size and lazy loading
 --   CodeBlock: Wraps in div with copy button (click handler in blog.js)
 --   Div: Converts djot sections to <section> elements with anchor links
---   Link: Adds "external" class to external links
+--   Link: Adds "external" class to external links, checks links to posts
 
 local function html(s)
   return pandoc.RawBlock("html", s)
@@ -20,10 +20,36 @@ local function wrap(open, content, close)
   return blocks
 end
 
+local function file_exists(path)
+  local f = io.open(path, "rb")
+  if f then
+    f:close()
+  end
+  return f ~= nil
+end
+
+-- Posts link each other by slug, (fast-zsh) or (fast-zsh#section), the URL
+-- the site serves. Fails on a link through the .html redirect, or to a post
+-- that does not exist. Anything else, https: or ../images/ say, is left alone.
+local function check_post_link(target)
+  local slug, rest = target:match("^([%w_-]+)(.*)$")
+  if not slug then
+    return
+  end
+  if rest:match("^%.html") then
+    error("link to " .. target .. ", drop the .html, posts are served without it")
+  end
+  if (rest == "" or rest:match("^#")) and not file_exists("content/blog/" .. slug .. ".dj") then
+    error("link to a post that does not exist: " .. target)
+  end
+end
+
 -- Adds "external" class to links pointing outside the blog.
 function Link(el)
   if el.target:match("^https?://") then
     el.classes:insert("external")
+  else
+    check_post_link(el.target)
   end
   return el
 end

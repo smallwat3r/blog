@@ -7,7 +7,7 @@ tags: shell
 
 ## Introduction
 
-In a [previous post](zsh-config.html), I walked through my modular ZSH
+In a [previous post](zsh-config), I walked through my modular ZSH
 configuration, covering the structure, hacks, prompt, and tool
 integrations. There will be some crossover with that article, though a
 few things have changed and been improved since. I have been chasing startup time, trying
@@ -675,7 +675,7 @@ control of every piece of your shell, it's a rewarding way to work.
 
 - [My dotfiles [(26a4859)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/26a4859), full configuration
   including ZSH
-- [A modular ZSH setup](zsh-config.html), the companion article
+- [A modular ZSH setup](zsh-config), the companion article
   covering the full config walkthrough
 - [ZSH documentation](https://zsh.sourceforge.io/Doc/), the official
   reference

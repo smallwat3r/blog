@@ -170,7 +170,7 @@ current state at a glance:
       evil-operator-state-cursor '(box "red2"))
 ```
 
-I use a [non-standard keyboard layout](qmk-keymap-smallcat.html), so many
+I use a [non-standard keyboard layout](qmk-keymap-smallcat), so many
 bindings have duplicates that work on both QWERTY and my layout. For example,
 window navigation:
 
