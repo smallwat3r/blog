@@ -72,7 +72,7 @@
           <span class="post-tag">{{ tag }}</span>
 {% endfor %}
         </span>
-        <span class="date">{{ post.date | date_display }}</span>
+        <time class="date" datetime="{{ post.date | iso }}">{{ post.date | date_display }}</time>
       </li>
 {% endfor %}
     </ul>

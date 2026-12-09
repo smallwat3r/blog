@@ -42,7 +42,10 @@
     <div class="container">
     {% call site_header(post.heading) %}<a href="/">← back</a>{% endcall %}
     <article>
-      <div class="date">{{post.date | date_display}} - {{post.read_time}} min read</div>
+      <div class="date"><time datetime="{{post.date | iso}}">{{post.date | date_display}}</time>
+{%- if post.lastmod | date_short != post.date | date_short -%}
+        , updated <time datetime="{{post.lastmod | iso}}">{{post.lastmod | date_display}}</time>
+{%- endif %} - {{post.read_time}} min read</div>
 
 {{post.body | safe}}
 

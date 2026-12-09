@@ -54,7 +54,7 @@
 {% endif %}
     </div>
 {% if page.slug == "cv" %}
-    <p class="updated">Last updated {{page.lastmod | date_month}}</p>
+    <p class="updated">Last updated <time datetime="{{page.lastmod | iso}}">{{page.lastmod | date_month}}</time></p>
 {% endif %}
 
     {% include "partials/footer.html" %}
