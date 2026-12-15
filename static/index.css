@@ -116,8 +116,7 @@ footer { margin-top: 0; padding-top: 0; }
 .cv .press li { margin-bottom: 0.15em; }
 .cv .press li::marker { color: var(--color-border); }
 .cv .press a {
-  font-style: normal; color: #222;
-  text-decoration: underline; text-decoration-color: var(--color-border);
+  color: #222; text-decoration-color: var(--color-border);
   text-underline-offset: 2px;
 }
 .cv .press a:hover { text-decoration-color: currentColor; }

@@ -42,7 +42,8 @@
 #set par(leading: 0em, spacing: gap * 1em)
 #set strong(delta: 100)
 
-#show link: set text(fill: link-color, style: "italic")
+#show link: set text(fill: link-color)
+#show link: underline
 
 #show heading.where(level: 1): it => block(above: 0em, below: gap * 0.6em,
   text(size: 1.2em, weight: "bold", it.body))

@@ -26,8 +26,6 @@ body {
   flex-direction: column;
 }
 h1 { margin-top: 0; }
-a { text-decoration: none; font-style: italic; }
-a:hover { text-decoration: underline; }
 pre, code, kbd {
   font-family: var(--font-mono);
   font-size: 0.9em;
@@ -62,7 +60,7 @@ footer { margin-top: auto; padding-top: 1em; padding-bottom: 2em; color: var(--c
 .site-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75em; min-width: 0; }
 .site-header h1 { font-size: 18px; margin: 0; }
 .site-nav { flex-shrink: 0; }
-.site-header a, a.back { font-style: normal; font-weight: bold; }
+.site-header a, a.back { font-weight: bold; }
 .site-header .icon { width: 1em; height: 1em; margin-right: 0.2em; vertical-align: -0.15em; }
 
 /* Responsive */
