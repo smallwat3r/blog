@@ -136,7 +136,7 @@ feature can bring a language server too: `go` comes with gopls,
 setting up anything on the host. And a file named like a bundled
 feature replaces it.
 
-![The parts of an image: base.Dockerfile, the features I picked, my own features and tail.Dockerfile are put in that order into one generated Dockerfile, which docker build turns into an image tagged with a hash of all it is built from. The claude-feat-md comment lines tell Claude what is installed, the claude-feat-lsp ones add language servers as a plugin](../images/claude-airlock/image.webp)
+![How an image is built: the base, the chosen features, my own features and the tail, put together into one Dockerfile](../images/claude-airlock/image.webp)
 
 The image is tagged with a hash of all it is built from, so a change of
 selection or of a fragment rebuilds it on the next start. Each set of
@@ -170,7 +170,7 @@ project exists.
 A session is no longer one container, it is three. Next to the one
 Claude runs in, two small sidecars watch it:
 
-![The launcher on the host starts the session container, a capture sidecar and a process sidecar that share one network namespace, on a Docker network no other session is on, and reads their records and the transcript while the session runs. The egress proxy, the Docker socket proxy, the SSH agent and the gVisor runtime, which tells the launcher what runs, are opt-in](../images/claude-airlock/architecture.webp)
+![The launcher, the session container and its capture and process sidecars, with the opt-in proxies around them](../images/claude-airlock/architecture.webp)
 
 The first runs `tcpdump` on the session's network. It sees every
 connection and every DNS lookup: where it went, how long it lasted, and
@@ -200,7 +200,7 @@ what it did, I am watching it from the next room. And the watching
 starts first: the session only joins its network once the capture is
 running.
 
-![Inside the session, where Claude can write: Claude Code and what it runs, the project, and its own transcript. Outside, where it cannot stop, read or edit anything: the capture sidecar, the process sidecar and the launcher's copy of the transcript. Line mode and --trace show what was seen from outside](../images/claude-airlock/outside.webp)
+![Inside the session, what Claude can write. Outside it, out of its reach, the sidecars and the launcher's copy of the transcript](../images/claude-airlock/outside.webp)
 
 The tool calls come from Claude Code's transcript. That file is
 written from inside the sandbox, so a session could rewrite its own
@@ -217,7 +217,7 @@ more. It comes with the process that made it and the command Claude was
 running at the time. A single line of the trace says all of it, and it
 is a long one, so here it is in pieces:
 
-![Three records kept apart, the capture sidecar, the process sidecar and the transcript as the launcher copied it, are put together by time by the launcher into one line of the trace: where a connection went and how it ended, the process that made it, and the command Claude was running](../images/claude-airlock/trace-line.webp)
+![The capture, the process records and the transcript, joined by time into one line of the trace](../images/claude-airlock/trace-line.webp)
 
 The same line as text:
 
@@ -299,7 +299,7 @@ So the trace became the UI. By default a session now runs in what I
 call line mode. There is a prompt, and above it, what the session does,
 one line at a time:
 
-![A turn in line mode. Under each command, in teal, the connections it made, with the process behind each, and how they ended: an install reaches the registry, and a second host, new for this project, called by a postinstall script. Then a database refuses the connection, in red, during a test run that fails](../images/claude-airlock/line-mode.webp)
+![A turn in line mode: each command with its connections and the process behind each, a refused one in red](../images/claude-airlock/line-mode.webp)
 
 Everything is mixed in the same stream. Orange is a command Claude
 ran, with the reason it gave. Teal is the network. Magenta is a file it
@@ -343,7 +343,7 @@ It is still Claude Code underneath. It runs in its print mode, with no
 UI of its own, and talks JSON with the launcher. The launcher does the
 displaying, and adds what the sidecars saw in the same stream:
 
-![I type a line to the launcher, which passes it to Claude Code, running in print mode in the session container, as JSON Lines. What comes back from Claude Code, from the capture sidecar and from the process sidecar is put in one stream by the launcher, in the order it happened, and read a line at a time](../images/claude-airlock/line-mode-flow.webp)
+![How line mode works: my input goes to Claude Code, and what it and both sidecars send back comes as one stream](../images/claude-airlock/line-mode-flow.webp)
 
 Most of what I use in Claude Code is there: completion and history,
 `/model`, `/context`, `/compact`, `/clear`, `/resume`, my own commands
@@ -545,11 +545,11 @@ blackholed. With one big improvement. Before, a domain that was not on
 the list just failed, and I had to edit a file and relaunch. Now, with
 `CLAUDE_AIRLOCK_NET_ASK=1`, the proxy holds the request and asks me:
 
-![The session asks the egress proxy for a host. A host that is not on the list is held while line mode asks me. My answer goes back to the proxy for this host and port, until the session ends: a lets the request through to the internet, anything else, y too, gives the session a 403, shown as DENIED in the trace](../images/claude-airlock/net-ask-flow.webp)
+![How an unlisted host is asked about: the proxy holds the request while line mode asks me, then lets it through or denies it](../images/claude-airlock/net-ask-flow.webp)
 
 And this is what it looks like in a session:
 
-![A filtered session in line mode. Each connection goes to the proxy and says what it asked it for. The registry is allowed by the list. A download from a host that is not listed waits while the user is asked about that host on port 443, named in the question itself, and goes through once they answer a, a later request of a test script to a metrics host is refused and shows as DENIED in red](../images/claude-airlock/net-ask.webp)
+![A filtered session asking about an unlisted host, then a later request to a metrics host DENIED in red](../images/claude-airlock/net-ask.webp)
 
 Nothing is sent, or even looked up, before I answer. The answer is
 `a`, and not `y`, which refuses the host like anything else. `y` is
@@ -580,7 +580,7 @@ By default it is only flagged, in red. With
 what is never a normal way to write, like the fake messages and the
 hidden text:
 
-![Line mode stopping a turn: a fetched page holds a made-up system_warning tag telling claude to run a script, it is flagged as a possible injection in red, the turn is stopped, the text that was read is shown under why, and the user is asked whether to keep or clear the conversation](../images/claude-airlock/injection-stop.webp)
+![Line mode stopping a turn after a fetched page tried to plant instructions, flagged as a possible injection](../images/claude-airlock/injection-stop.webp)
 
 There are two questions because Claude has already read the text by
 then. Asking Claude whether it is safe would be asking the model that
