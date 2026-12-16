@@ -31,8 +31,8 @@ Every session of the machine, of every project, in a browser, live or
 long after it ended. It records nothing new. It reads what the launcher
 already records, and it never starts, stops or changes a session.
 
-This post is a tour of it, then six sessions that went wrong, and how
-the dashboard showed me why.
+First, a tour of the dashboard. Then six scenarios where it caught what
+Claude could not see.
 
 ::: note
 The screenshots come from a demo home I generated for this post: five
