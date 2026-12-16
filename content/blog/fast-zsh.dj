@@ -25,7 +25,7 @@ my shell.
 This post covers the tips and tricks that got me there, with profiling
 data and benchmarks.
 
-![zprof output](../images/fast-zsh/zprof.webp)
+![zprof output for one startup, with load_zsh_dir and has taking most of the time](../images/fast-zsh/zprof.webp)
 
 ## I. Why it matters
 
@@ -144,7 +144,7 @@ ZSH can compile scripts to a bytecode format (`.zwc` files), similar to
 Python's `.pyc`. The compiled version is loaded automatically when
 present and newer than the source.
 
-![bytecode compiled files](../images/fast-zsh/bytecompile.webp)
+![The tools directory, each .zsh file next to its compiled .zwc](../images/fast-zsh/bytecompile.webp)
 
 ```zsh
 _zsh_compile_if_needed() {
@@ -287,7 +287,7 @@ The prompt is the most latency-sensitive part of the config, it runs
 before every single command. A slow prompt makes the entire shell feel
 sluggish.
 
-![prompt](../images/fast-zsh/prompt.webp)
+![The prompt showing the git branch, a dirty marker, a red PAUSED tag on a paused branch, and the exit code after a failed command](../images/fast-zsh/prompt.webp)
 
 ### a) Avoiding subshell forks
 
@@ -502,7 +502,7 @@ This highlights four things: unknown commands (red), `rm` (dim bold as a
 visual warning), `sudo` (purple), and quoted strings (yellow). That
 covers the patterns I actually care about.
 
-![custom syntax highlighting](../images/fast-zsh/syntax.webp)
+![Custom syntax highlighting on sudo, rm, a quoted string and an unknown command](../images/fast-zsh/syntax.webp)
 
 The buffer caching (`__syntax_hl_prev`) is key. The
 `zle-line-pre-redraw` hook fires on every redraw, including cursor
