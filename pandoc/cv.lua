@@ -15,13 +15,6 @@ local function wrap(el, open)
   return out
 end
 
--- Press coverage stays on the web page only
-local function Div(el)
-  if has_class(el, "press") then
-    return {}
-  end
-end
-
 -- Keep each role on one page
 local function Para(el)
   local first = el.content[1]
@@ -45,6 +38,6 @@ end
 
 -- Para must run before Span rewrites the class it looks for
 return {
-  { Div = Div, Para = Para },
+  { Para = Para },
   { Span = Span },
 }
