@@ -52,20 +52,24 @@ footer { margin-top: 0; padding-top: 0; }
   background: var(--color-code-bg);
 }
 
-/* Per-post tags */
+/* Per-post tags, shown from 768px only */
 .post-tags { display: none; }
 @media (min-width: 768px) {
-  .post-tags {
-    display: inline; font-size: 13px;
-    margin-left: auto; flex-shrink: 0;
+  /* Rows share the list's columns, so the tags end at the same place
+     whatever the width of the date beside them */
+  .index ul {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 1em; align-content: start;
   }
+  .index li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+  .index li .date { justify-self: end; }
+  .post-tags { display: inline; font-size: 13px; justify-self: end; }
   .post-tag {
     color: var(--color-text-muted);
     border: 1px solid var(--color-border);
     padding: 0 0.35em; margin-left: 0.2em;
     font-size: 12px;
   }
-  .index li .date { flex-shrink: 0; }
 }
 
 @media (min-width: 1200px) {
