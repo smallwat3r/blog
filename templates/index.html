@@ -56,7 +56,7 @@
 
 {% block body %}
     <div class="container">
-    {% call site_header(index.heading) %}<a href="/cv">CV</a> · <a href="/about">about</a>{% endcall %}
+    {% call site_header(index.heading) %}<a href="/cv">cv</a> · <a href="/about">about</a>{% endcall %}
 {{index.body | safe}}
     <div class="tags-filter" role="group" aria-label="Filter posts by tag">
 {% for tag in tags %}
