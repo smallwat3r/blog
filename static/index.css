@@ -108,6 +108,10 @@ footer { margin-top: 0; padding-top: 0; }
 .cv h2 { font-size: 1.1em; margin: 1.5em 0 0.5em 0; }
 .cv .updated { color: var(--color-text-muted); font-size: 14px; }
 
+/* Projects sit closer together, the last one keeps the usual gap */
+.cv .projects { margin-bottom: 1em; }
+.cv .projects p { margin-bottom: 0.5em; }
+
 /* Experience: dates on the right margin above 768px, stacked below */
 .cv .title { display: block; font-weight: 600; }
 .cv .date { display: inline-block; margin-bottom: 0.3em; }

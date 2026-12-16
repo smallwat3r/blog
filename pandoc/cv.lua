@@ -15,6 +15,16 @@ local function wrap(el, open)
   return out
 end
 
+-- Projects sit closer together, as on the web page
+local function Div(el)
+  if has_class(el, "projects") then
+    local out = pandoc.Blocks({ pandoc.RawBlock("typst", "#[\n#set par(spacing: gap * 0.5em)") })
+    out:extend(el.content)
+    out:insert(pandoc.RawBlock("typst", "]"))
+    return out
+  end
+end
+
 -- Keep each role on one page
 local function Para(el)
   local first = el.content[1]
@@ -38,6 +48,6 @@ end
 
 -- Para must run before Span rewrites the class it looks for
 return {
-  { Para = Para },
+  { Div = Div, Para = Para },
   { Span = Span },
 }
