@@ -26,7 +26,7 @@ terminal was neither friendly nor fast. Scrolling through a trace took
 a while, and comparing two sessions was worse.
 
 So claude-airlock now has a dashboard, as of
-[claude-airlock [(e42fedf)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/e42fedf).
+[claude-airlock [(ca5b598)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/ca5b598).
 Every session of the machine, of every project, in a browser, live or
 long after it ended. It records nothing new. It reads what the launcher
 already records, and it never starts, stops or changes a session.
@@ -524,11 +524,11 @@ keeps growing whenever a session does something I want to see better.
 
 ## Links
 
-- [claude-airlock [(e42fedf)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/e42fedf),
+- [claude-airlock [(ca5b598)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/ca5b598),
   the project
-- [The dashboard](https://github.com/smallwat3r/claude-airlock/blob/e42fedf/docs/dashboard.md),
+- [The dashboard](https://github.com/smallwat3r/claude-airlock/blob/ca5b598/docs/dashboard.md),
   every page, the search keys and how it is secured
-- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/e42fedf/docs/trace.md),
+- [Reviewing a session](https://github.com/smallwat3r/claude-airlock/blob/ca5b598/docs/trace.md),
   the same record in a terminal, with `--trace`
 - [Locking down and spying on Claude Code](claude-airlock), the
   previous post, on how the sandbox and its record work
