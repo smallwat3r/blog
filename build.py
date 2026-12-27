@@ -6,6 +6,7 @@ import shutil
 from dataclasses import dataclass, replace
 from datetime import datetime
 from email.utils import format_datetime
+from hashlib import sha256
 from math import ceil
 from operator import attrgetter
 from pathlib import Path
@@ -117,10 +118,21 @@ def collect_content(path: Path, prefix: str = "") -> Content:
     )
 
 
+def asset_url(path: str) -> str:
+    """URL of a file in static/, with a hash of its content.
+
+    Browsers keep CSS and JS for hours but always ask for the page again, so
+    without the hash a new page could be shown with the old styles.
+    """
+    digest = sha256((STATIC / path).read_bytes()).hexdigest()
+    return f"/{path}?v={digest[:10]}"
+
+
 def create_jinja_env() -> Environment:
     """Create Jinja2 environment with filters and globals."""
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True)
     env.globals["domain"] = DOMAIN
+    env.globals["asset"] = asset_url
     env.globals["year"] = datetime.now().year
     env.filters["date_display"] = lambda d: d.strftime("%d %b %Y")
     env.filters["date_short"] = lambda d: d.date().isoformat()

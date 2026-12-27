@@ -38,6 +38,10 @@
     </script>
 {% endblock %}
 
+{% block extra_head %}
+    <link rel="stylesheet" href="{{ asset('blog/style.css') }}">
+{% endblock %}
+
 {% block body %}
     <div class="container">
     {% call site_header(post.heading) %}<a href="/">← back</a>{% endcall %}
@@ -58,7 +62,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="blog.js"></script>
+    <script src="{{ asset('blog/blog.js') }}"></script>
     <script src="https://giscus.app/client.js"
         data-repo="smallwat3r/blog"
         data-repo-id="R_kgDORAUlZQ"
@@ -69,7 +73,7 @@
         data-reactions-enabled="1"
         data-emit-metadata="0"
         data-input-position="bottom"
-        data-theme="{{domain}}/giscus-theme.css"
+        data-theme="{{domain}}{{ asset('giscus-theme.css') }}"
         data-lang="en"
         data-loading="lazy"
         crossorigin="anonymous"

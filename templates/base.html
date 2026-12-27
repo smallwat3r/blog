@@ -16,7 +16,7 @@
 {% block meta %}{% endblock %}
     <title>{% block title %}{% endblock %}</title>
 {% block structured_data %}{% endblock %}
-    <link rel="stylesheet" href="{% block stylesheet %}style.css{% endblock %}">
+    <link rel="stylesheet" href="{{ asset('style.css') }}">
 {% block extra_head %}{% endblock %}
 </head>
 <body{% block body_class %}{% endblock %}>

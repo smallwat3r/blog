@@ -46,7 +46,7 @@
 {% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="{{ asset('index.css') }}">
 {% for tag in tags %}
     <link rel="alternate" type="application/rss+xml" title="{{index.title}} ({{tag}})" href="/feeds/{{tag}}.xml">
 {% endfor %}
@@ -81,5 +81,5 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="index.js"></script>
+    <script src="{{ asset('index.js') }}"></script>
 {% endblock %}
