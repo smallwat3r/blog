@@ -1,7 +1,6 @@
 -- Pandoc Lua filter for blog post transformations.
 --
 -- Transforms:
---   Str: Keeps apostrophes straight
 --   Image: Copies alt text to title, adds size and lazy loading
 --   CodeBlock: Wraps in div with copy button (click handler in blog.js)
 --   Div: Converts djot sections to <section> elements with anchor links
@@ -52,14 +51,6 @@ function Link(el)
     check_post_link(el.target)
   end
   return el
-end
-
--- Keeps apostrophes straight, djot's smart punctuation curls them.
-function Str(el)
-  if el.text:find("\u{2019}", 1, true) then
-    el.text = el.text:gsub("\u{2019}", "'")
-    return el
-  end
 end
 
 -- Posts link images as ../images/..., copied from static/images/ (make runs

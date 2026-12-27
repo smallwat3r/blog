@@ -5,7 +5,10 @@ BUILD := .build
 BLOG_DJ := $(wildcard content/blog/*.dj)
 BLOG_HTML := $(patsubst content/%.dj,$(BUILD)/%.html,$(BLOG_DJ))
 
-ALL_HTML := $(BLOG_HTML) $(BUILD)/about.html $(BUILD)/cv.html $(BUILD)/index.html
+# The same posts as plain HTML, for the feeds
+FEED_HTML := $(patsubst content/blog/%.dj,$(BUILD)/feed/%.html,$(BLOG_DJ))
+
+ALL_HTML := $(BLOG_HTML) $(FEED_HTML) $(BUILD)/about.html $(BUILD)/cv.html $(BUILD)/index.html
 # A link preview card for every page, at .build/og/<path of the page>.png
 CARDS := $(patsubst content/%.dj,$(BUILD)/og/%.png,$(wildcard content/*.dj) $(BLOG_DJ))
 CV_PDF := $(BUILD)/cv.pdf
@@ -17,7 +20,11 @@ PANDOC_SHA256 := c7edd535941c48be6a362081a748272837de81ae11777202d9c341d3d8261c9
 PANDOC_BIN := $(shell p=$$(command -v pandoc) && $$p --list-input-formats | grep -qx djot \
   && echo $$p || echo $(BUILD)/bin/pandoc)
 PANDOC := $(PANDOC_BIN) -f djot -t html
-BLOG_OPTS := --toc -s --template=pandoc/template.html --lua-filter=pandoc/blog.lua
+BLOG_OPTS := --toc -s --template=pandoc/template.html \
+  --lua-filter=pandoc/apostrophes.lua --lua-filter=pandoc/blog.lua
+# DOMAIN in build.py is the same
+BLOG_URL := https://smallwat3r.com/blog
+FEED_OPTS := --lua-filter=pandoc/apostrophes.lua --lua-filter=pandoc/feed.lua
 
 TYPST_VERSION := 0.15.1
 TYPST_TARGET := typst-x86_64-unknown-linux-musl
@@ -78,8 +85,11 @@ $(FONTS)/Inter-Regular.ttf: extract_fonts.py
 	rm $(BUILD)/inter.zip
 
 $(BUILD)/blog/%.html: content/blog/%.dj pandoc/template.html pandoc/blog.lua \
-  $$(wildcard static/images/$$*/*) | $(PANDOC_BIN)
+  pandoc/apostrophes.lua $$(wildcard static/images/$$*/*) | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) $(BLOG_OPTS) -o $@
+
+$(BUILD)/feed/%.html: content/blog/%.dj pandoc/feed.lua pandoc/apostrophes.lua | $(PANDOC_BIN)
+	$(frontmatter) | $(PANDOC) $(FEED_OPTS) -M url=$(BLOG_URL)/$* -o $@
 
 $(BUILD)/%.html: content/%.dj | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) -o $@

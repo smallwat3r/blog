@@ -44,6 +44,8 @@ class Content:
     card: str
     read_time: int = 0
     tags: tuple[str, ...] = ()
+    # Posts only, the body as plain HTML with absolute URLs
+    feed_body: str = ""
 
 
 def calc_read_time(html: str) -> int:
@@ -115,6 +117,7 @@ def collect_content(path: Path, prefix: str = "") -> Content:
         card=card,
         read_time=calc_read_time(body),
         tags=tags,
+        feed_body=(BUILD / "feed" / f"{slug}.html").read_text() if prefix else "",
     )
 
 
