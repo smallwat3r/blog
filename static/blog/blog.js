@@ -19,6 +19,17 @@
     });
   });
 
+  // Coming from a filtered list, the back links return to it rather than to
+  // every post
+  if (document.referrer) {
+    const from = new URL(document.referrer);
+    if (from.origin === location.origin && from.pathname === '/') {
+      document.querySelectorAll('.site-nav a, a.back').forEach((link) => {
+        link.search = from.search;
+      });
+    }
+  }
+
   // Demo videos autoplay like a GIF, unless the reader asked for less motion
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelectorAll('video[autoplay]').forEach((video) => {
