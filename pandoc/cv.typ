@@ -26,9 +26,9 @@
   },
 )
 
-// Ascender to descender edges give Inter a line box of about 1.2em,
-// the page's line-height, so the CSS margins below map 1:1 to the page,
-// scaled down by gap to fit the CV on one A4 page
+// Ascender to descender edges give Inter a line box of about 1.2em, tighter
+// than the page's line-height, and gap scales the CSS margins below down, both
+// to fit the CV on one A4 page
 #let gap = 0.8
 #set text(
   font: "Inter",

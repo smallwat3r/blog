@@ -17,6 +17,7 @@ body {
   font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
+  line-height: 1.5;
   color: #222;
   background-color: var(--color-bg);
   padding: 15px;
@@ -32,6 +33,10 @@ pre, code, kbd {
 }
 /* 600, not 500: Segoe UI, Arial and DejaVu have no 500 and fall back to regular */
 strong, b { font-weight: 600; }
+/* Sits the underline below the letters rather than through their descenders */
+a { text-underline-offset: 0.15em; }
+/* Digits of equal width, so dates line up in a column */
+.date { font-variant-numeric: tabular-nums; }
 
 /* Layout */
 .container { position: relative; max-width: 750px; flex: 1; display: flex; flex-direction: column; }
@@ -58,7 +63,7 @@ footer { margin-top: auto; padding-top: 1em; padding-bottom: 2em; color: var(--c
   border-bottom: 1px solid var(--color-border);
 }
 .site-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75em; min-width: 0; }
-.site-header h1 { font-size: 18px; margin: 0; }
+.site-header h1 { font-size: 18px; line-height: 1.25; margin: 0; }
 .site-nav { flex-shrink: 0; }
 .site-header a, a.back { font-weight: bold; }
 .site-header .icon { width: 1em; height: 1em; margin-right: 0.2em; vertical-align: -0.15em; }
@@ -68,7 +73,8 @@ footer { margin-top: auto; padding-top: 1em; padding-bottom: 2em; color: var(--c
   .site-header h1 { font-size: 22px; }
 }
 @media (min-width: 768px) {
-  body { font-size: 17px; padding: 15px 0 0 40px; }
+  body { font-size: 18px; padding: 15px 0 0 40px; }
+  .site-header h1 { font-size: 24px; }
 }
 @media (min-width: 1200px) {
   body { padding: 15px; }

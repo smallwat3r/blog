@@ -16,8 +16,9 @@ footer { margin-top: 0; padding-top: 0; }
 
 /* Index page */
 .index ul { list-style: none; padding: 0; margin: 0; flex: 1; overflow-y: auto; min-height: 0; width: 100%; }
-.index li { margin-bottom: 0.2em; }
-.index li .date { font-size: 16px; margin: 0; display: block; }
+/* Tighter than prose, the titles read as a list */
+.index li { line-height: 1.2; margin-bottom: 0.2em; }
+.index li .date { margin: 0; display: block; }
 .index .links { margin: 0; }
 
 @media (min-width: 500px) {
@@ -28,9 +29,6 @@ footer { margin-top: 0; padding-top: 0; }
   /* A long title wraps within itself, the tags and the date stay on its first line */
   .index li > a { flex: 1 1 auto; min-width: 0; }
   .index li .date { display: inline; flex-shrink: 0; white-space: nowrap; }
-}
-@media (min-width: 768px) {
-  .index li .date { font-size: 17px; }
 }
 
 /* Tags filter */
@@ -100,11 +98,13 @@ footer { margin-top: 0; padding-top: 0; }
     height: 150px;
   }
 }
-:is(.about, .cv) p { line-height: 1.2; margin: 0 0 1em 0; }
+:is(.about, .cv) p { margin: 0 0 1em 0; }
 :is(.about, .cv) .footer-section { margin-top: auto; }
 .about pre {
   white-space: pre-wrap; overflow-wrap: break-word;
   width: 100%; margin: 0 0 2em 0;
+  /* Tight, a taller line height stretches the ASCII art */
+  line-height: 1.2;
 }
 
 /* CV page */

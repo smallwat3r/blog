@@ -10,13 +10,13 @@ main, article { max-width: 750px; width: 100%; }
 .note > :last-child { margin-bottom: 0; }
 
 /* Typography */
-h2, h3 { margin-bottom: 0.5em; position: relative; }
-h2 { font-size: 20px; margin-top: 2em; }
-h3 { font-size: 18px; margin-top: 1.5em; }
-p { line-height: 1.2; margin-bottom: 1em; }
-ul, ol { line-height: 1.2; margin-bottom: 1em; padding-left: 1.5em; }
+h2, h3 { line-height: 1.3; margin-bottom: 0.5em; position: relative; }
+h2 { font-size: 1.25em; margin-top: 2em; }
+h3 { font-size: 1.125em; margin-top: 1.5em; }
+p { margin-bottom: 1em; }
+ul, ol { margin-bottom: 1em; padding-left: 1.5em; }
 li { margin-bottom: 0.2em; }
-.date { color: var(--color-text-muted); font-size: 16px; font-style: italic; margin-bottom: 1.5em; }
+.date { color: var(--color-text-muted); font-style: italic; margin-bottom: 1.5em; }
 
 /* Heading anchor links */
 article section > :is(h2, h3) > a {
@@ -48,10 +48,11 @@ a.external::after {
 }
 
 /* Code */
-pre, code, kbd { font-size: 0.9em; }
+/* Inline code never makes its line taller than the ones around it */
+code, kbd, .commit { line-height: 1; }
 code { background-color: var(--color-code-bg); padding: 0.1em 0.3em; }
-pre { background-color: var(--color-code-bg); padding: 1em; overflow-x: auto; margin: 1em 0; line-height: 1.2; max-width: 100%; box-sizing: border-box; }
-pre code { padding: 0; background: none; font-size: inherit; }
+pre { background-color: var(--color-code-bg); padding: 1em; overflow-x: auto; margin: 1em 0; line-height: 1.4; max-width: 100%; box-sizing: border-box; }
+pre code { padding: 0; background: none; font-size: inherit; line-height: inherit; }
 kbd { background-color: var(--color-border); border: 1px solid var(--color-scrollbar-hover); border-radius: 3px; padding: 0 0.25em; box-shadow: 0 1px 0 var(--color-scrollbar-hover); font-size: 0.85em; }
 .commit { font-family: var(--font-mono); font-size: 0.85em; color: var(--color-text-muted); }
 
@@ -85,7 +86,7 @@ article :is(img, video) { display: block; margin: 1em auto; max-width: 100%; hei
 
 /* Responsive */
 @media (min-width: 768px) {
-  .date { font-size: 17px; }
+  pre, code { font-size: 0.85em; }
 }
 /* From 1280px, the TOC fits to the right of the 10vw + 750px column */
 @media (min-width: 1280px) {
@@ -97,21 +98,17 @@ article :is(img, video) { display: block; margin: 1em auto; max-width: 100%; hei
     width: 320px;
     max-height: calc(100vh - 30px);
     overflow-y: auto;
-    font-size: 13px;
-    line-height: 0.95;
-    opacity: 0.5;
-    transition: opacity 0.2s;
+    font-size: 14px;
+    line-height: 1.35;
   }
-  .toc:hover { opacity: 1; }
   .toc-title { font-weight: bold; margin-bottom: 0.2em; }
   .toc ul { list-style: none; padding: 0; margin: 0; }
   .toc li { margin-bottom: 0; }
-  .toc a { color: var(--color-text-muted); transition: color 0.15s; }
+  .toc a { color: var(--color-text-muted); text-decoration: none; transition: color 0.15s; }
+  .toc a:is(:hover, .active) { text-decoration: underline; }
   .toc a:hover { color: #222; }
-  .toc a.active { color: #0000EE; opacity: 1; }
+  .toc a.active { color: #0000EE; }
   .toc ul ul { padding-left: 2ch; }
   .toc code { font-size: inherit; }
-  /* The last row keeps its natural height, glyphs taller than the 0.95 line
-     height would hang out of the box and make it scroll by a pixel */
-  .toc-nav { margin-top: 0.5em; display: flex; gap: 1em; line-height: normal; }
+  .toc-nav { margin-top: 0.5em; display: flex; gap: 1em; }
 }
