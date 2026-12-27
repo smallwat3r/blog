@@ -12,14 +12,14 @@ main {
   --color-accent-muted: rgba(0, 0, 238, 0.2);
   --color-accent-subtle: rgba(0, 0, 238, 0.1);
   --color-fg-default: #222;
-  --color-fg-muted: #666;
-  --color-fg-subtle: #888;
+  --color-fg-muted: #616161;
+  --color-fg-subtle: #616161;
   --color-fg-on-emphasis: #fff;
   --color-btn-text: #222;
   --color-btn-bg: #eddcb3;
   --color-btn-border: #d9cba8;
   --color-btn-shadow: 0 0 transparent;
-  --color-btn-inactiveText: #666;
+  --color-btn-inactiveText: #616161;
   --color-btn-hover-bg: #e5d4ab;
   --color-btn-hover-border: #c4b494;
   --color-btn-active-bg: #dcc99e;
