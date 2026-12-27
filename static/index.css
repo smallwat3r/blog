@@ -36,6 +36,10 @@ footer { margin-top: 0; padding-top: 0; }
   color: var(--color-text-muted); padding: 0.15em 0.5em;
   cursor: pointer; transition: all 0.15s;
 }
+/* Easier to hit with a thumb */
+@media (pointer: coarse) {
+  .tag-btn { padding: 0.45em 0.7em; }
+}
 @media (hover: hover) {
   .tag-btn:hover { color: #222; border-color: #222; }
 }
