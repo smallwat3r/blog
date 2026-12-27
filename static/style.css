@@ -63,6 +63,8 @@ footer { margin-top: auto; padding-top: 1em; padding-bottom: 2em; color: var(--c
   margin: -15px 0 1em; padding: 15px 0 0.5em;
   background-color: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
+  /* Covers letters that overhang the column as they scroll under */
+  box-shadow: -3px 0 var(--color-bg), 3px 0 var(--color-bg);
 }
 .site-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75em; min-width: 0; }
 .site-header h1 { font-size: 18px; line-height: 1.25; margin: 0; }
