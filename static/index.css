@@ -10,18 +10,19 @@ footer { margin-top: 0; padding-top: 0; }
 /* Index page */
 .index ul { list-style: none; padding: 0; margin: 0; flex: 1; width: 100%; }
 /* Tighter than prose, the titles read as a list */
-.index li { line-height: 1.2; margin-bottom: 0.2em; }
-.index li .date { margin: 0; display: block; }
+.index li { line-height: 1.2; margin-bottom: 0.75em; }
+.index li .date { display: block; margin-top: 0.15em; color: var(--color-text-muted); font-size: 14px; }
 .index .links { margin: 0; }
 
 @media (min-width: 500px) {
   .index li {
     display: flex; justify-content: space-between;
     gap: 1em; align-items: baseline;
+    margin-bottom: 0.2em;
   }
   /* A long title wraps within itself, the tags and the date stay on its first line */
   .index li > a { flex: 1 1 auto; min-width: 0; }
-  .index li .date { display: inline; flex-shrink: 0; white-space: nowrap; }
+  .index li .date { display: inline; flex-shrink: 0; margin: 0; font-size: inherit; white-space: nowrap; }
 }
 
 /* Tags filter */
