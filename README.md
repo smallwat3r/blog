@@ -8,6 +8,7 @@ Python script with Jinja templates.
 
 ```
 make          # builds dist/ and dist.zip
+make serve    # builds, then serves dist/ at http://localhost:8000
 make clean    # removes all build output
 ```
 
@@ -15,6 +16,9 @@ You need Python 3 and make. Pandoc and [Typst](https://typst.app/) are used
 from the `PATH`, or downloaded into `.build/bin` if missing (Linux x86_64
 only). A pandoc older than 3.1.12 cannot read djot, so it is downloaded then
 too. Cloudflare runs the same `make` on deploy.
+
+`make serve PORT=8001` uses another port. It finds pages without `.html` in the
+URL as Cloudflare does, but leaves out `_headers` and `_redirects`.
 
 ## Layout
 

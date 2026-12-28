@@ -35,7 +35,10 @@ INTER_VERSION := 4.1
 INTER_SHA256 := 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e
 FONTS := $(BUILD)/fonts
 
-.PHONY: all build clean
+# For make serve
+PORT ?= 8000
+
+.PHONY: all build serve clean
 
 # Lets a post depend on its own images, $$* being its slug
 .SECONDEXPANSION:
@@ -111,6 +114,9 @@ $(BUILD)/og/%.png: content/%.dj templates/og.typ $(FONTS)/Inter-Regular.ttf | $(
 
 build: $(VENV_STAMP) $(ALL_HTML) $(CV_PDF) $(CARDS)
 	$(PYTHON) build.py
+
+serve: build
+	$(PYTHON) serve.py $(PORT)
 
 clean:
 	rm -rf dist dist.zip $(BUILD) __pycache__
