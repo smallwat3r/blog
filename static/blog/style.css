@@ -12,7 +12,9 @@ h3 { font-size: 1.125em; margin-top: 1.5em; }
 p { margin-bottom: 1em; }
 ul, ol { margin-bottom: 1em; padding-left: 1.5em; }
 li { margin-bottom: 0.2em; }
-.date { color: var(--color-text-muted); font-style: italic; margin-bottom: 1.5em; }
+.date { color: var(--color-text-muted); font-style: italic; margin-bottom: 1em; }
+/* The heading that opens a post follows its date, not a section before it */
+article > section:first-of-type > h2:first-child { margin-top: 0; }
 
 /* Heading anchor links */
 article section > :is(h2, h3) > a {
