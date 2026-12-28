@@ -1,12 +1,12 @@
 # Cloudflare Pages response headers, nosniff and Referrer-Policy are already
-# Cloudflare defaults. The CSP allows Giscus comments (script, stylesheet and
-# iframe), and the email-decode script Cloudflare injects into every page. It
-# leaves out Cloudflare's Web Analytics on purpose, the site does not track readers.
+# Cloudflare defaults. The CSP only allows the site's own files, the email-decode
+# script Cloudflare injects into every page being one of them. It leaves out
+# Cloudflare's Web Analytics on purpose, the site does not track readers.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' https://giscus.app; frame-src https://giscus.app; connect-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; frame-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # The PDF repeats /cv, so search engines rank the page rather than the file
 /cv.pdf
