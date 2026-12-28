@@ -84,7 +84,7 @@ a { text-underline-offset: 0.15em; }
 .container { position: relative; max-width: 750px; flex: 1; display: flex; flex-direction: column; }
 
 /* Scrollbars */
-pre { scrollbar-width: thin; scrollbar-color: var(--color-scrollbar) transparent; }
+pre, .toc { scrollbar-width: thin; scrollbar-color: var(--color-scrollbar) transparent; }
 pre::-webkit-scrollbar { width: 8px; height: 8px; }
 pre::-webkit-scrollbar-track { background: transparent; }
 pre::-webkit-scrollbar-thumb { background: var(--color-scrollbar); border-radius: 4px; }
