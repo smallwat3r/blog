@@ -1,3 +1,44 @@
+/* Fonts, a file that changes needs a new name, browsers never ask for it again */
+/* Literata 3.103, the static fonts of its repository, subset with:
+   pyftsubset --flavor=woff2 --layout-features+=tnum --unicodes=
+   U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212 */
+@font-face {
+  font-family: "Literata"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("fonts/literata-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("fonts/literata-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata"; font-weight: 600 700; font-style: normal; font-display: swap;
+  src: url("fonts/literata-semibold.woff2") format("woff2");
+}
+/* Georgia at the size of Literata, so the text barely moves when Literata loads */
+@font-face {
+  font-family: "Literata Fallback"; font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 107.9%; ascent-override: 109%; descent-override: 28.5%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Literata Fallback"; font-weight: 600 700;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 96.5%; ascent-override: 122%; descent-override: 31.9%; line-gap-override: 0%;
+}
+/* Hermit 2.0, whole, its licence reserves the name for unmodified copies */
+@font-face {
+  font-family: "Hermit"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("fonts/hermit-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hermit"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("fonts/hermit-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hermit"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/hermit-bold.woff2") format("woff2");
+}
+
 /* Variables */
 :root {
   --color-bg: #F5E4C1;
@@ -6,7 +47,7 @@
   --color-scrollbar-hover: #a89868;
   --color-code-bg: rgba(232, 217, 181, 0.5);
   --color-border: #d9cba8;
-  --font-mono: Monaco, ui-monospace, SFMono-Regular, Menlo, Consolas,
+  --font-mono: Hermit, Monaco, ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
 
@@ -14,8 +55,8 @@
 /* Anchor targets land below the sticky header */
 html { height: 100%; scroll-padding-top: 5em; }
 body {
-  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  /* system-ui has the arrow of external links, which Literata lacks */
+  font-family: Literata, "Literata Fallback", Georgia, serif, system-ui;
   font-size: 16px;
   line-height: 1.5;
   color: #222;
@@ -33,7 +74,6 @@ pre, code, kbd {
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
-/* 600, not 500: Segoe UI, Arial and DejaVu have no 500 and fall back to regular */
 strong, b { font-weight: 600; }
 /* Sits the underline below the letters rather than through their descenders */
 a { text-underline-offset: 0.15em; }

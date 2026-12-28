@@ -79,7 +79,7 @@ $(BUILD)/bin/typst:
 	tar xJf $(BUILD)/typst.tar.xz -C $(dir $@) --strip-components=1 $(TYPST_TARGET)/typst
 	rm $(BUILD)/typst.tar.xz
 
-# Inter stands in for the page's system font stack, embedded in the CV PDF
+# Inter, for the CV PDF and the link preview cards
 $(FONTS)/Inter-Regular.ttf: extract_fonts.py
 	mkdir -p $(dir $@)
 	curl -fsSL -o $(BUILD)/inter.zip \
