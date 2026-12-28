@@ -2,7 +2,7 @@
 title: About Matt Petiteau
 description: Matt Petiteau, aka smallwat3r, Software Engineer from France and based in London. Into Emacs, custom keyboards, coffee and craft beer.
 date: 2025-12-01T00:00
-lastmod: 2026-08-22T12:00
+lastmod: 2026-12-28T12:00
 ---
 
 # Hello, world!
@@ -17,6 +17,10 @@ beer and homebrewing. I also believe that if you have a cat, you're
 probably a good person.
 
 On this blog, I write about code and various other things.
+
+I don't track my readers: this site has no ads, no cookies and no analytics
+scripts. Comments on posts load from [giscus](https://giscus.app), and are
+public on GitHub.
 
 ```
 _._     _,-'""`-._
