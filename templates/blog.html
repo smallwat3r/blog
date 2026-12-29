@@ -64,10 +64,6 @@
       </nav>
 
 {% endif %}
-{% if post.tags %}
-      <p>Tagged {% for tag in post.tags %}<a href="/?tags={{ tag }}">{{ tag }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
-
-{% endif %}
       <p>Thoughts or corrections? <a href="mailto:matt@smallwat3r.com?subject={{ ("Re: " ~ post.title) | urlencode }}">Reply by email</a>.</p>
 
       <p><a class="back" href="/">← back</a></p>
