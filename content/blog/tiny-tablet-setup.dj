@@ -127,7 +127,7 @@ machine I left behind.
 On the tablet, everything happens in [Termux](https://termux.dev), a
 terminal for Android with a real package manager. It gets a minimal
 version of [my dotfiles
-[(21aaf1a)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/21aaf1a):
+[(bad5dac)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/bad5dac):
 zsh, tmux, ssh and mosh, with a stock Vim just in case.
 
 ```console
@@ -253,7 +253,7 @@ ioctl(STDIN, 0x5414,                    # write it back, with pixels
 ```
 
 [My real
-`msh`](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.zsh/tools/20-ssh.zsh#L44)
+`msh`](https://github.com/smallwat3r/dotfiles/blob/bad5dac/home/.zsh/tools/20-ssh.zsh#L44)
 is the one above, with this run just before tmux. Escape went from 505 ms
 to 6 ms.
 
@@ -372,7 +372,7 @@ what I do not like, and commit the rest:
 Reading a diff is not enough for a website, I want to see it. The tablet
 has a browser, but the dev server runs on the computer, and mosh does
 not forward ports. SSH does, so
-[`fwd`](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.zsh/tools/20-ssh.zsh#L87)
+[`fwd`](https://github.com/smallwat3r/dotfiles/blob/bad5dac/home/.zsh/tools/20-ssh.zsh#L87)
 opens one next to it. It runs on the tablet, in a pane of the local tmux:
 
 ```console
@@ -419,12 +419,13 @@ avoid exactly this sort of thing.
 A few lines of `termux.properties` make a big difference:
 
 ```properties
-# the keyboard on the screen only comes up on a tap
+# the on-screen keyboard stays down until I ask for it
 hide-soft-keyboard-on-startup = true
 # no Android bars
 fullscreen = true
-# no row of extra keys, the Smallcat has them
-extra-keys = []
+# a tiny row of keys, for when I do not have the Smallcat
+extra-keys = [['ESC', 'TAB', 'LEFT', 'DOWN', 'UP', 'RIGHT', 'KEYBOARD']]
+terminal-toolbar-height = 0.5
 # a tap on a link opens it in Android
 terminal-onclick-url-open = true
 # the back key of some keyboards is where Escape should be
@@ -434,6 +435,13 @@ back-key = escape
 `terminal-onclick-url-open` is my favourite. Any link on the screen
 opens in the browser of the tablet with a tap, even when it was printed
 by a program on the computer, three layers of terminal away.
+
+`extra-keys` is for when I do not have the Smallcat with me, and want to
+do something quick in the terminal. It is a thin row at the bottom of the
+screen, with Escape, Tab, the arrows, and a button that brings up the
+on-screen keyboard, which already has a Ctrl key. Typing on a virtual
+keyboard is not a great experience, but it does the job when it is only
+for a minute.
 
 Termux also opens in tmux, and takes back a session that was left behind
 before it makes a new one, so an app closed by mistake costs nothing.
@@ -477,11 +485,11 @@ Claude, the most modern tool I have ever used, to bring me back to it.
 
 ## Links
 
-- [My dotfiles [(21aaf1a)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/21aaf1a),
+- [My dotfiles [(bad5dac)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/bad5dac),
   with `msh` and `fwd` in
-  [20-ssh.zsh](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.zsh/tools/20-ssh.zsh),
-  the [tmux config](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.config/tmux/tmux.conf)
-  and the [Termux setup](https://github.com/smallwat3r/dotfiles/tree/21aaf1a/termux)
+  [20-ssh.zsh](https://github.com/smallwat3r/dotfiles/blob/bad5dac/home/.zsh/tools/20-ssh.zsh),
+  the [tmux config](https://github.com/smallwat3r/dotfiles/blob/bad5dac/home/.config/tmux/tmux.conf)
+  and the [Termux setup](https://github.com/smallwat3r/dotfiles/tree/bad5dac/termux)
 - [My Emacs config [(767b271)]{.commit}](https://github.com/smallwat3r/emacs/tree/767b271)
 - [claude-airlock [(c40f9fc)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/c40f9fc),
   the sandbox, and the posts on [how it works](claude-airlock) and on
