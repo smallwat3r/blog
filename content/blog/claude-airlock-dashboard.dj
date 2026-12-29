@@ -2,7 +2,7 @@
 title: Dissecting Claude Code sessions
 description: claude-airlock now has a dashboard. Every session of the machine in a browser, live or long after it ended, with what Claude ran, where it connected, what it changed and how hard the sandbox worked. A tour, then six sessions that went wrong and how I found out why.
 date: 2026-12-16T09:30
-tags: security, ai, python
+tags: security, ai
 ---
 
 ## Introduction

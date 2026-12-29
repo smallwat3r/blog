@@ -40,7 +40,7 @@ title: Post title
 description: Brief description for meta tags.
 date: 2026-01-24T10:30
 lastmod: 2026-01-24T12:00  # optional, defaults to date
-tags: python, emacs        # optional
+tags: security, ai         # optional
 ---
 
 Your content here.
