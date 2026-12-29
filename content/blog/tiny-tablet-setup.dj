@@ -7,7 +7,7 @@ tags: setup, shell, emacs
 
 ## Introduction
 
-![My setup: an 8.7 inch tablet on a small stand, showing a Claude Code session above a shell in Emacs, with the 26-key Smallcat keyboard in front of it](../images/tiny-tablet-setup/setup.webp)
+![My setup: the tablet and the Smallcat keyboard](../images/tiny-tablet-setup/setup.webp)
 
 I have always been attracted to compact setups. I have been a fan of the
 GPD Pocket since the 3 came out, and my go-to device is now the
@@ -18,7 +18,7 @@ loud, and the battery life is short.
 
 At my desk, it stays closed and drives two 24 inch 4K screens:
 
-![My desk: the GPD Pocket 4 with its lid closed and covered in stickers, plugged in to two 4K screens one above the other, with the same Smallcat keyboard and a trackball](../images/tiny-tablet-setup/desk.webp)
+![My desk: the GPD Pocket 4 and two 4K screens](../images/tiny-tablet-setup/desk.webp)
 
 That is a totally different setup. I still use it, and I will keep using
 it. But I do not always need it, not when I want to code on the go, which
@@ -122,7 +122,7 @@ machine I left behind.
 
 ## III. How it fits together
 
-![Three columns. The tablet runs Termux, with its own tmux, and a browser. The tailnet carries three paths to the main computer: mosh to its tmux and Emacs, ssh -L from localhost:8000 to a dev server inside a claude-airlock container, and HTTPS to the claude-airlock dashboard. Below are the keyboard and charger on a USB-C splitter, the Tailscale server and relay, the two 4K screens and the model](../images/tiny-tablet-setup/topology.webp)
+![How the tablet reaches the main computer](../images/tiny-tablet-setup/topology.webp)
 
 On the tablet, everything happens in [Termux](https://termux.dev), a
 terminal for Android with a real package manager. It gets a minimal
@@ -152,7 +152,7 @@ Mine is a daemon, so what I get on the tablet is the same Emacs I left at
 my desk, with the same buffers and the same Claude sessions. I pick up in
 the middle of a sentence.
 
-![Emacs in the terminal at the size of the tablet: the fwd function of my zsh config on top, a shell below it, and the burgundy status bar of the remote tmux](../images/tiny-tablet-setup/emacs.webp)
+![Emacs in the terminal, with a shell below](../images/tiny-tablet-setup/emacs.webp)
 
 ## IV. Reaching home with Tailscale
 
@@ -365,7 +365,7 @@ When Claude is done, the real work is to read what it did. That happens
 in [Magit](https://magit.vc), where I go through the changes, throw away
 what I do not like, and commit the rest:
 
-![A commit in Magit at the size of the tablet, with its message, its diff and the line numbers](../images/tiny-tablet-setup/magit.webp)
+![A commit in Magit](../images/tiny-tablet-setup/magit.webp)
 
 ## VII. Opening things in the browser
 
@@ -381,7 +381,7 @@ fwd pocket4 8000 5173    # several at once
 fwd pocket4 blog:8000    # one inside the Claude session of a project
 ```
 
-![Two tmux in one screen: on top the remote one, with this post open in Emacs and its burgundy bar, below it a local pane where fwd shows the address it opened, and the bar of the local tmux](../images/tiny-tablet-setup/fwd.webp)
+![fwd in a local pane, below the remote tmux](../images/tiny-tablet-setup/fwd.webp)
 
 `fwd pocket4 blog:8000` is the interesting one. Here `blog` is not a
 machine, it is a project, and port 8000 is inside the container of its
@@ -405,7 +405,7 @@ after Ctrl-C.
 Then it is just `localhost:8000` on the tablet, here with this very
 post:
 
-![This blog in the browser of the tablet, served from the computer at localhost:8000](../images/tiny-tablet-setup/browser.webp)
+![This blog in the browser of the tablet](../images/tiny-tablet-setup/browser.webp)
 
 I could have used `tailscale serve` here as well, and there are two
 reasons I do not. Browsers treat `localhost` as a secure origin, so what
