@@ -36,9 +36,11 @@ footer { margin-top: 0; padding-top: 0; }
   color: var(--color-text-muted); padding: 0.15em 0.5em;
   cursor: pointer; transition: all 0.15s;
 }
-/* Easier to hit with a thumb */
+/* Easier to hit with a thumb, taps count up to halfway to the next button */
 @media (pointer: coarse) {
-  .tag-btn { padding: 0.45em 0.7em; }
+  .tags-filter { gap: 0.5em; }
+  .tag-btn { position: relative; }
+  .tag-btn::after { content: ""; position: absolute; inset: calc(-0.25rem - 1px); }
 }
 /* The buttons need index.js to do anything */
 @media (scripting: none) {
