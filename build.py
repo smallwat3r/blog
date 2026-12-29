@@ -23,6 +23,8 @@ TEMPLATES = Path("templates")
 DIST = Path("dist")
 # Frontmatter times without an offset are London time
 TIMEZONE = ZoneInfo("Europe/London")
+# Feeds announce new posts, the home page is the archive
+FEED_LIMIT = 10
 
 LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
 TOC = re.compile(r'<nav class="toc".*?</nav>', re.DOTALL)
@@ -161,9 +163,12 @@ def write_feed(
     link: str,
     updated: datetime,
 ) -> None:
-    """Write an RSS feed of posts to dist, updated being when it last changed."""
+    """Write an RSS feed of the latest posts to dist.
+
+    Posts come newest first, updated is when the feed last changed.
+    """
     feed = env.get_template("feed.xml").render(
-        posts=posts,
+        posts=posts[:FEED_LIMIT],
         title=title,
         description=description,
         link=link,
