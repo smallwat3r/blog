@@ -70,6 +70,17 @@ local function read_file(path)
   return data
 end
 
+-- Width and height of an image. Pandoc misreads lossless WebP files, whose
+-- header holds both, less one, in 14 bits each after a 0x2f signature byte.
+local function image_size(data)
+  if data:sub(1, 4) == "RIFF" and data:sub(9, 16) == "WEBPVP8L" then
+    local bits = string.unpack("<I4", data, 22)
+    return (bits & 0x3fff) + 1, (bits >> 14 & 0x3fff) + 1
+  end
+  local size = pandoc.image.size(data)
+  return size.width, size.height
+end
+
 -- Images seen so far, the first one is usually above the fold
 local image_count = 0
 
@@ -84,9 +95,9 @@ function Image(el)
 
   local path = image_file(el.src)
   if path and not el.attributes.width and not el.attributes.height then
-    local size = pandoc.image.size(read_file(path))
-    el.attributes.width = tostring(size.width)
-    el.attributes.height = tostring(size.height)
+    local width, height = image_size(read_file(path))
+    el.attributes.width = tostring(width)
+    el.attributes.height = tostring(height)
   end
 
   image_count = image_count + 1
