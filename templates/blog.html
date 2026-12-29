@@ -53,6 +53,17 @@
 
 {{post.body | safe}}
 
+{% if earlier %}
+      <nav class="earlier" aria-labelledby="earlier-posts">
+        <h2 id="earlier-posts">Earlier posts</h2>
+        <ul>
+{% for other in earlier %}
+          <li><a href="/blog/{{ other.slug }}">{{ other.title }}</a>, <time class="date" datetime="{{ other.date | iso }}">{{ other.date | date_display }}</time></li>
+{% endfor %}
+        </ul>
+      </nav>
+
+{% endif %}
       <p>Thoughts or corrections? <a href="mailto:matt@smallwat3r.com?subject={{ ("Re: " ~ post.title) | urlencode }}">Reply by email</a>.</p>
 
       <p><a class="back" href="/">← back</a></p>
