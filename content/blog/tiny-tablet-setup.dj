@@ -439,9 +439,8 @@ by a program on the computer, three layers of terminal away.
 `extra-keys` is for when I do not have the Smallcat with me, and want to
 do something quick in the terminal. It is a thin row at the bottom of the
 screen, with Escape, Tab, the arrows, and a button that brings up the
-on-screen keyboard, which already has a Ctrl key. Typing on a virtual
-keyboard is not a great experience, but it does the job when it is only
-for a minute.
+on-screen keyboard. Typing on a virtual keyboard is not a great
+experience, but it does the job when it is only for a minute.
 
 Termux also opens in tmux, and takes back a session that was left behind
 before it makes a new one, so an app closed by mistake costs nothing.
