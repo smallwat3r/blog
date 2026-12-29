@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the Inter release archive and extract the static fonts the CV PDF uses."""
+"""Verify the Inter release archive and extract the fonts the link preview cards use."""
 
 import hashlib
 import sys

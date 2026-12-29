@@ -35,6 +35,13 @@ INTER_VERSION := 4.1
 INTER_SHA256 := 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e
 FONTS := $(BUILD)/fonts
 
+# The release static/fonts is subset from, Typst cannot read those woff2 files
+LITERATA_VERSION := 3.103
+LITERATA_SHA256_Regular := 0390890de9bb9d5862a6ba4125b82c61792ccc3d66b63e73eee75c1a16fcd208
+LITERATA_SHA256_Italic := 198f70cc9a17bab578553fa274b81984d58c440efe26bc06f1d841c194b6691a
+LITERATA_SHA256_SemiBold := ee8f9413ebc974e1c1cfc76f6bdb9d08ddaadc66eeddd7320a65f8c581284d6d
+LITERATA := $(patsubst %,$(FONTS)/Literata-%.ttf,Regular Italic SemiBold)
+
 # For make serve
 PORT ?= 8000
 
@@ -79,13 +86,21 @@ $(BUILD)/bin/typst:
 	tar xJf $(BUILD)/typst.tar.xz -C $(dir $@) --strip-components=1 $(TYPST_TARGET)/typst
 	rm $(BUILD)/typst.tar.xz
 
-# Inter, for the CV PDF and the link preview cards
+# Inter, for the link preview cards
 $(FONTS)/Inter-Regular.ttf: extract_fonts.py
 	mkdir -p $(dir $@)
 	curl -fsSL -o $(BUILD)/inter.zip \
 	  https://github.com/rsms/inter/releases/download/v$(INTER_VERSION)/Inter-$(INTER_VERSION).zip
 	python3 extract_fonts.py $(BUILD)/inter.zip $(INTER_SHA256) $(FONTS)
 	rm $(BUILD)/inter.zip
+
+# Literata, for the CV PDF
+$(FONTS)/Literata-%.ttf:
+	mkdir -p $(dir $@)
+	curl -fsSL -o $@.tmp \
+	  https://github.com/googlefonts/literata/raw/$(LITERATA_VERSION)/fonts/ttf/$(notdir $@)
+	echo "$(LITERATA_SHA256_$*)  $@.tmp" | sha256sum -c --quiet
+	mv $@.tmp $@
 
 $(BUILD)/blog/%.html: content/blog/%.dj pandoc/template.html pandoc/blog.lua \
   pandoc/apostrophes.lua $$(wildcard static/images/$$*/*) | $(PANDOC_BIN)
@@ -102,7 +117,7 @@ $(BUILD)/cv.typ: content/cv.dj pandoc/cv.typ pandoc/cv.lua | $(PANDOC_BIN)
 	  --lua-filter=pandoc/cv.lua -V lastmod=$(CV_LASTMOD) -o $@
 
 # Bundled fonts only, so the PDF looks the same wherever it is built
-$(CV_PDF): $(BUILD)/cv.typ $(FONTS)/Inter-Regular.ttf | $(TYPST_BIN)
+$(CV_PDF): $(BUILD)/cv.typ $(LITERATA) | $(TYPST_BIN)
 	$(TYPST_BIN) compile --ignore-system-fonts --font-path $(FONTS) $< $@
 
 # Typst reads the title and tags from the page's frontmatter itself, so they

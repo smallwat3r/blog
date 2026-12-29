@@ -26,18 +26,18 @@
   },
 )
 
-// Ascender to descender edges give Inter a line box of about 1.2em, tighter
-// than the page's line-height, and gap scales the CSS margins below down, both
-// to fit the CV on one A4 page
+// These edges give a line box of 1.24em, where Literata's own ascender and
+// descender make 1.49em, and gap scales the CSS margins below down, both to fit
+// the CV on one A4 page
 #let gap = 0.8
 #set text(
-  font: "Inter",
+  font: "Literata",
   size: 9pt,
   fill: text-color,
   lang: "en",
   region: "gb",
-  top-edge: "ascender",
-  bottom-edge: "descender",
+  top-edge: 0.97em,
+  bottom-edge: -0.27em,
 )
 #set par(leading: 0em, spacing: gap * 1em)
 #set strong(delta: 100)
