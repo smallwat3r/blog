@@ -1,0 +1,499 @@
+---
+title: Working from a tiny tablet
+description: With LLMs I mostly architect and review, and I can do that from almost anywhere. An 8.7 inch tablet, a 26-key keyboard, and mosh into the computer that does the work. Covers Tailscale, tmux inside tmux, Emacs in a terminal, port forwarding, and the small hacks that make it pleasant.
+date: 2026-12-29T17:30
+tags: setup, shell, emacs
+---
+
+## Introduction
+
+![My setup: an 8.7 inch tablet on a small stand, showing a Claude Code session above a shell in Emacs, with the 26-key Smallcat keyboard in front of it](../images/tiny-tablet-setup/setup.webp)
+
+I have always been attracted to compact setups. I have been a fan of the
+GPD Pocket since the 3 came out, and my go-to device is now the
+[GPD Pocket 4](https://gpdstore.net/product/gpd-pocket-4/), a laptop with
+64GB of RAM that is very small, though not as thin as a tablet. All that
+power in such a tiny case has a price: it gets hot, the fans are SUPER
+loud, and the battery life is short.
+
+At my desk, it stays closed and drives two 24 inch 4K screens:
+
+![My desk: the GPD Pocket 4 with its lid closed and covered in stickers, plugged in to two 4K screens one above the other, with the same Smallcat keyboard and a trackball](../images/tiny-tablet-setup/desk.webp)
+
+That is a totally different setup. I still use it, and I will keep using
+it. But I do not always need it, not when I want to code on the go, which
+I do more and more, or just downstairs from the sofa, in front of a (bad)
+movie.
+
+I could have worked from a tablet long before LLMs got this good. Nothing
+in this post is new technology, and screen estate is still very much
+appreciated. What changed is my part of the work. I architect, Claude
+writes the code, and I come back to review it, the design as much as the
+diff. The long stretch in between, with my hands in the code, is where I
+really wanted the big screens, and most of it is not mine any more.
+
+So the GPD can stay on the desk and do the work, and what I take with me
+is a tiny Samsung tablet and a keyboard with 26 keys. In the first photo
+there is Emacs, a shell and a Claude Code session, and none of it runs on
+the tablet. It only draws text and sends keys.
+
+This is still relatively new to me, and I am tweaking it as I learn. So
+take this post as where it stands today: the hardware,
+[Tailscale](https://tailscale.com), [mosh](https://mosh.org), tmux,
+Emacs in a terminal, and the small hacks that took it from "it works" to
+something I enjoy using.
+
+## I. What changed
+
+I used to write code for most of the day, and that is what wants the
+screen estate: the file I am in, the one next to it, the tests, the docs.
+It would have worked over mosh on a tablet, but with a lot of jumping
+from one window to the next.
+
+Now most of my work sits at the two ends:
+
+- **Before, I architect.** What to build, how to split it, which
+  trade-offs to take, and what I do not want. It is a conversation, so
+  mostly thinking and writing plain text.
+- **After, I review.** The design first: is the structure right, does each
+  part belong where it is, would I be happy to maintain it? Then the
+  diff, what was tested, and what failed.
+
+Claude does the part in the middle. I still write code, just a lot less
+of it.
+
+Both ends are about one thing at a time, a plan, a question or a diff,
+and that fits in one window. Two big screens still make it nicer, they
+just do not decide where I can work any more.
+
+The middle does not need me in front of it either. Each session runs in
+[claude-airlock](claude-airlock), the sandbox I wrote for Claude Code, in
+its own container on my main computer. So while one is busy I can
+architect the next thing, or review the last one, on another project. Or
+put the tablet down, and look at it later.
+
+claude-airlock also has [its own dashboard](claude-airlock-dashboard),
+which shows what every session is doing. I can open it on the tablet as
+well, more on that below.
+
+Then there is Emacs. I pretty much live in it: files, shells, Git, and
+Claude too. All of that is text in a single program, and that
+program runs just as well in a terminal. So moving my whole environment
+to another screen comes down to moving one terminal.
+
+A terminal, a keyboard and a network. That does not need a laptop. And
+for everything else, it is still a tablet: mail, the web and the rest are
+all there, one swipe away from the terminal.
+
+## II. The hardware
+
+**The tablet** is a [Samsung Galaxy Tab
+A11](https://www.samsung.com/uk/tablets/galaxy-tab-a/galaxy-tab-a11-grey-64gb-wi-fi-sm-x130nzaaeub/):
+8.7 inches, 1340x800, 335 grams, no fan. It is an entry-level tablet,
+and for once that does not matter, as nothing heavy ever runs on it.
+With my font it shows around 120 columns by 30 lines, enough for a
+diff, or for a file with a shell under it.
+
+**The keyboard** is my [Smallcat](qmk-keymap-smallcat), the 26-key
+keyboard I designed. I use it every day anyway, so there was nothing to
+get used to, and it is about as wide as the tablet. The layers, combos
+and tap-holds all live in its firmware. Android sees a plain USB
+keyboard, and there is nothing to configure. One of the layers emulates
+a mouse, so there is no mouse to carry either.
+
+**The dongle** is a [dual USB-C
+splitter](https://www.amazon.co.uk/dp/B0DCBNGXKG). The tablet has a
+single port, so this is how I plug in the keyboard, and the charger when
+it needs it. A Bluetooth keyboard would do without, but mine is wired.
+
+**The charger** is a small one. The tablet takes 15W at most, so a phone
+charger is enough, no laptop brick to carry.
+
+With the tablet, that is all I carry. No fan, and nothing that gets hot.
+The GPD is as loud and as warm as ever, but it is on the desk, and I am
+not next to it.
+
+If the GPD only ever sat there, I could just get a way more powerful
+desktop instead, and I might in the future. But I still love it, and I
+often take it with me anyway. It has lots of ports, and I am not stuck
+when the network is bad, as the machine is right there with me. It is
+more secure too, as my data and my accounts are with me, and not on a
+machine I left behind.
+
+## III. How it fits together
+
+![Three columns. The tablet runs Termux, with its own tmux, and a browser. The tailnet carries three paths to the main computer: mosh to its tmux and Emacs, ssh -L from localhost:8000 to a dev server inside a claude-airlock container, and HTTPS to the claude-airlock dashboard. Below are the keyboard and charger on a USB-C splitter, the Tailscale server and relay, the two 4K screens and the model](../images/tiny-tablet-setup/topology.webp)
+
+On the tablet, everything happens in [Termux](https://termux.dev), a
+terminal for Android with a real package manager. It gets a minimal
+version of [my dotfiles
+[(21aaf1a)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/21aaf1a):
+zsh, tmux, ssh and mosh, with a stock Vim just in case.
+
+```console
+pkg install git make
+git clone https://github.com/smallwat3r/dotfiles.git ~/dotfiles
+cd ~/dotfiles && make bootstrap
+```
+
+There is no code on it, and no Claude either. If I lose it, I revoke a
+key, buy another one, and run these three lines again.
+
+On the main computer, Emacs runs as a daemon, with the claude-airlock
+sessions inside it. Getting to work is two commands:
+
+```console
+msh pocket4        # on the tablet: the tmux of my main computer
+emacs -nw          # there: Emacs, in the terminal
+emacsclient -nw    # or this, if Emacs runs as a daemon
+```
+
+Mine is a daemon, so what I get on the tablet is the same Emacs I left at
+my desk, with the same buffers and the same Claude sessions. I pick up in
+the middle of a sentence.
+
+![Emacs in the terminal at the size of the tablet: the fwd function of my zsh config on top, a shell below it, and the burgundy status bar of the remote tmux](../images/tiny-tablet-setup/emacs.webp)
+
+## IV. Reaching home with Tailscale
+
+My main computer sits behind a home router, with no public address. The
+old way in was to forward a port on that router, keep a dynamic DNS name
+up to date, and leave an SSH server facing the whole internet. I would
+rather not.
+
+### a) How it works
+
+Tailscale puts all my devices on one private network, a *tailnet*,
+wherever they are. Under it is [WireGuard](https://www.wireguard.com),
+and Tailscale does the tedious part: it hands out the public keys, gives
+each device a name, and finds a way through the routers, with no port to
+open.
+
+The tablet then talks straight to the computer, encrypted end to end. On
+the same Wi-Fi, as from the sofa, the packets do not even leave it. And
+when there is no direct path, they go through a relay that cannot read
+them. If you want the details, [their
+article](https://tailscale.com/blog/how-tailscale-works) is a good read.
+
+### b) One name everywhere
+
+I do not want to think about where I am. In `~/.ssh/config`, a host is
+looked for on the local network first, and on the tailnet if it is not
+there:
+
+```
+Host pocket4
+  User smallwat3r
+  CanonicalizeHostname yes
+  CanonicalDomains local my-tailnet.ts.net
+```
+
+ssh tries `pocket4.local`, then `pocket4.my-tailnet.ts.net`, and uses
+the first that exists. mosh logs in through ssh, so it follows the same
+rules.
+
+### c) The dashboard, over HTTPS
+
+This one is optional, it is just part of my own setup. The
+[claude-airlock dashboard](claude-airlock-dashboard) is a web page that
+shows what every Claude session is doing. It only listens on the loopback
+of the computer, and one command opens it to my devices, and only to
+them:
+
+```console
+sudo tailscale serve --bg 29480
+```
+
+It gets a proper certificate, and it survives a reboot. With [a setting
+or two](https://github.com/smallwat3r/claude-airlock/blob/c40f9fc/docs/dashboard.md#from-a-tablet-or-another-machine),
+I can even type into a session from there.
+
+## V. mosh, and tmux inside tmux
+
+With plain SSH, the session dies when the tablet sleeps or changes
+network. With mosh it does not: I wake the tablet up, even on another
+network, and the cursor is where I left it. It also shows what I type
+right away, without waiting for the server, so a slow connection is a lot
+less painful.
+
+mosh has no scrollback though, so I run tmux inside it. One small
+function does both:
+
+```zsh
+msh() {
+  mosh --predict=always "$1" -- tmux new-session -A -D -s "${2:-main}"
+}
+```
+
+`msh pocket4` brings me back to the tmux session `main`, or creates it,
+and `msh pocket4 review` does the same with another one.
+
+That is all it takes to work from the tablet. What follows is four small
+fixes on top, so that it feels like a local terminal.
+
+### a) Escape took half a second
+
+I use Vim bindings in Emacs, with
+[Evil](https://github.com/emacs-evil/evil), so I press Escape all the
+time, and in `msh` every press lagged by half a second.
+
+When it starts, tmux asks the terminal for its size in pixels. mosh never
+answers, and as long as tmux is waiting, it holds every Escape back for a
+moment, in case it is the start of the answer.
+
+The hack I found is to give the terminal a size before tmux starts, any
+size, so that tmux has nothing left to ask. No common command can do
+that, but a few lines of Perl can, and Perl is already on most machines:
+
+```perl
+$size = pack("S4", (0) x 4);
+ioctl(STDIN, 0x5413, $size) or exit;    # read the current size
+ioctl(STDIN, 0x5414,                    # write it back, with pixels
+      pack("S4", (unpack("S4", $size))[0, 1], (10000) x 2));
+```
+
+[My real
+`msh`](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.zsh/tools/20-ssh.zsh#L44)
+is the one above, with this run just before tmux. Escape went from 505 ms
+to 6 ms.
+
+### b) Two tmux, one prefix
+
+Termux starts in tmux, and `msh` opens another one inside it, with the
+same `C-a` prefix. I did not want to press it twice to reach the second
+one.
+
+So the local tmux has to know when it is showing a remote one. mosh
+passes the title of the window through, so the remote tmux leaves a mark
+in it. The local one sees the mark, sets `@remote_tmux`, and sends the
+prefix to the right place:
+
+```bash
+# the remote one, when attached over ssh or mosh
+set -g set-titles-string 'cursor=#{s/none/default/:cursor_colour},#{cursor_shape}'
+
+# the local one
+bind -n C-a if -F '#{@remote_tmux}' { send-keys C-a } { switch-client -T prefix }
+bind -n M-a if -F '#{@remote_tmux}' { switch-client -T prefix } { send-keys M-a }
+```
+
+`C-a` goes to the tmux I am looking at, and `M-a` to the local one when I
+need it. The mark is the shape and colour of the cursor, which mosh
+drops, so I get those back as well.
+
+The status bar also turns burgundy over ssh or mosh, so I know at a
+glance which machine I am on:
+
+```bash
+set -g status-style 'bg=#{?SSH_CONNECTION,#800020,#2e3a52}'
+```
+
+### c) A clipboard that crosses
+
+What I copy on the computer should land in the clipboard of the tablet.
+Terminals have an escape sequence for that, OSC 52, but mosh drops the
+one tmux sends, as it does not say which clipboard it is for. This adds
+it:
+
+```bash
+set -g set-clipboard on
+set -as terminal-overrides ',*:Ms=\E]52;c%p1%.0s;%p2%s\007'
+```
+
+Now I can copy in tmux, in Emacs, or with `git diff | clip` in a shell,
+and paste in any Android app.
+
+### d) The right colours
+
+SSH does not pass `COLORTERM` on, and without it Emacs falls back to 256
+colours, which ruins my theme. So zsh sets it when the shell is a remote
+one:
+
+```zsh
+if [[ -n $SSH_CONNECTION && $TERM == (foot|tmux|xterm)* ]]; then
+  export COLORTERM="${COLORTERM:-truecolor}"
+fi
+```
+
+If Emacs runs as a daemon, it needs it in its own environment too.
+
+## VI. Emacs in the terminal
+
+### a) The same Emacs everywhere
+
+I do not type `emacsclient -nw` either, I have `ec`, a small wrapper
+around it. It starts the daemon if needed, and opens a window on the
+desktop, or a frame in the terminal when it is called over SSH.
+
+[My Emacs config
+[(767b271)]{.commit}](https://github.com/smallwat3r/emacs/tree/767b271)
+is the same in the terminal and in the GUI, and it feels the same too: my
+theme, my keys, thin lines between the windows. [It has no mode
+line](vanilla-emacs-config), so nothing is wasted on a small screen, and
+the mouse is on, so swiping on the tablet scrolls the buffer.
+
+### b) Claude inside Emacs
+
+Emacs with Claude in it is a superpower. A lot of tools are coming out to
+run coding agents side by side, like [Herdr](https://herdr.dev). But I am
+an Emacs user, so I can bring my agents straight into my editor, and make
+it all work exactly the way I want.
+
+So I wrote [my own
+integration](https://github.com/smallwat3r/emacs/blob/767b271/lisp/sw-claude.el),
+and it is heavily customised by now. Everything is a few keys away, under
+`SPC r`:
+
+- `SPC r c` starts a session on the current project, `SPC r s` jumps to
+  one of any project, and `SPC r t` shows or hides it.
+- `SPC r a` starts one with options, like the model, the effort or the
+  network filter, and `SPC r v` starts one in its own git worktree.
+- `SPC r r` sends it the code I selected, and `SPC r x` a question, along
+  with the file and the line I am on.
+- `SPC r g` has a throwaway session sort my changes into clean commits.
+
+I get a desktop notification when a session is waiting for me. And each
+one runs in a tmux of its own on the computer, so it outlives the buffer,
+the frame and the tablet.
+
+The sessions themselves are in [line mode](claude-airlock), where
+claude-airlock only ever adds lines at the bottom. Nothing is redrawn,
+there are no panels, and it stays readable at any width, as in the photo
+of the tablet.
+
+When Claude is done, the real work is to read what it did. That happens
+in [Magit](https://magit.vc), where I go through the changes, throw away
+what I do not like, and commit the rest:
+
+![A commit in Magit at the size of the tablet, with its message, its diff and the line numbers](../images/tiny-tablet-setup/magit.webp)
+
+## VII. Opening things in the browser
+
+Reading a diff is not enough for a website, I want to see it. The tablet
+has a browser, but the dev server runs on the computer, and mosh does
+not forward ports. SSH does, so
+[`fwd`](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.zsh/tools/20-ssh.zsh#L87)
+opens one next to it. It runs on the tablet, in a pane of the local tmux:
+
+```console
+fwd pocket4 8000         # a dev server of the computer
+fwd pocket4 8000 5173    # several at once
+fwd pocket4 blog:8000    # one inside the Claude session of a project
+```
+
+![Two tmux in one screen: on top the remote one, with this post open in Emacs and its burgundy bar, below it a local pane where fwd shows the address it opened, and the bar of the local tmux](../images/tiny-tablet-setup/fwd.webp)
+
+`fwd pocket4 blog:8000` is the interesting one. Here `blog` is not a
+machine, it is a project, and port 8000 is inside the container of its
+Claude session. When Claude builds a page, it serves it from in there,
+on a network of its own, so the port is not on the computer itself.
+
+`fwd` asks Docker on the computer for the address of that container, and
+forwards the port straight to it. The server only has to listen on
+`0.0.0.0`, and not just on the loopback of the container. If the address
+is `172.18.0.2`, it comes down to this:
+
+```console
+ssh -N -o ControlPath=none -o ExitOnForwardFailure=yes \
+  -L 8000:172.18.0.2:8000 pocket4
+```
+
+`ControlPath=none` gives it a connection of its own. My ssh config
+shares one between sessions, and a shared one would keep the port open
+after Ctrl-C.
+
+Then it is just `localhost:8000` on the tablet, here with this very
+post:
+
+![This blog in the browser of the tablet, served from the computer at localhost:8000](../images/tiny-tablet-setup/browser.webp)
+
+I could have used `tailscale serve` here as well, and there are two
+reasons I do not. Browsers treat `localhost` as a secure origin, so what
+needs HTTPS just works. And cookies do not care about ports: on the same
+name as the dashboard, the browser would send the cookies of the
+dashboard to whatever a session is serving. The sandbox is there to
+avoid exactly this sort of thing.
+
+## VIII. The small things
+
+A few lines of `termux.properties` make a big difference:
+
+```properties
+# the keyboard on the screen only comes up on a tap
+hide-soft-keyboard-on-startup = true
+# no Android bars
+fullscreen = true
+# no row of extra keys, the Smallcat has them
+extra-keys = []
+# a tap on a link opens it in Android
+terminal-onclick-url-open = true
+# the back key of some keyboards is where Escape should be
+back-key = escape
+```
+
+`terminal-onclick-url-open` is my favourite. Any link on the screen
+opens in the browser of the tablet with a tap, even when it was printed
+by a program on the computer, three layers of terminal away.
+
+Termux also opens in tmux, and takes back a session that was left behind
+before it makes a new one, so an app closed by mistake costs nothing.
+
+On the other side, the computer has to stay awake with its lid closed.
+On systemd that is one setting:
+
+```ini
+# /etc/systemd/logind.conf.d/50-lid.conf
+[Login]
+HandleLidSwitchExternalPower=lock
+```
+
+It locks the session and stays up while it is charging, and still
+suspends on battery.
+
+::: sep
+\~\~\~
+:::
+
+## Wrapping up
+
+It has its limits. Without a network there is nothing to work on, as none
+of the work is on the tablet. And 8.7 inches is one thing at a time, so
+anything visual, like drawing a PCB, still happens at my desk. The tablet
+does not replace my desk, I use it when I can do without the big screens.
+
+Interestingly, I do not trust this setup enough to go far without my GPD.
+I mostly use it downstairs from the sofa, or from a cafe nearby. Any
+further and the GPD comes with me. It is tiny already, it has been my
+best companion for all these years, and my data is with me.
+
+But for the sofa and the cafe it is enough, and it helps me focus. There
+is one terminal in front of me, and not much else asking for my
+attention. It is silent, it stays cold, and I can pick it up and move
+without anything having to stop.
+
+What I find funny is how old all of this is. A thin client, a terminal,
+a multiplexer and Emacs, that could be a setup from the eighties. It took
+Claude, the most modern tool I have ever used, to bring me back to it.
+
+## Links
+
+- [My dotfiles [(21aaf1a)]{.commit}](https://github.com/smallwat3r/dotfiles/tree/21aaf1a),
+  with `msh` and `fwd` in
+  [20-ssh.zsh](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.zsh/tools/20-ssh.zsh),
+  the [tmux config](https://github.com/smallwat3r/dotfiles/blob/21aaf1a/home/.config/tmux/tmux.conf)
+  and the [Termux setup](https://github.com/smallwat3r/dotfiles/tree/21aaf1a/termux)
+- [My Emacs config [(767b271)]{.commit}](https://github.com/smallwat3r/emacs/tree/767b271)
+- [claude-airlock [(c40f9fc)]{.commit}](https://github.com/smallwat3r/claude-airlock/tree/c40f9fc),
+  the sandbox, and the posts on [how it works](claude-airlock) and on
+  [its dashboard](claude-airlock-dashboard)
+- [GPD Pocket 4](https://gpdstore.net/product/gpd-pocket-4/), the laptop
+  that does the work
+- [Smallcat [(63ac50b)]{.commit}](https://github.com/smallwat3r/smallcat/tree/63ac50b),
+  the keyboard, its [keymap
+  [(ca9213d)]{.commit}](https://github.com/smallwat3r/qmk-keymap/tree/ca9213d),
+  and the post on [how the keymap works](qmk-keymap-smallcat)
+- [How Tailscale works](https://tailscale.com/blog/how-tailscale-works)
+  and [How NAT traversal
+  works](https://tailscale.com/blog/how-nat-traversal-works), both worth
+  the read
+- [mosh](https://mosh.org) and [Termux](https://termux.dev)
