@@ -25,13 +25,9 @@ DIST = Path("dist")
 TIMEZONE = ZoneInfo("Europe/London")
 # Feeds announce new posts, the home page is the archive
 FEED_LIMIT = 10
-# Earlier posts listed at the end of a post
-EARLIER_LIMIT = 3
 
 LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
 TOC = re.compile(r'<nav class="toc".*?</nav>', re.DOTALL)
-# Posts link each other by slug, pandoc/blog.lua checks that they exist
-POST_LINK = re.compile(r'href="([\w-]+)(?:#[^"]*)?"')
 # Tags name feed files and go in URLs, so they stay plain
 TAG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -127,24 +123,6 @@ def collect_content(path: Path, prefix: str = "") -> Content:
     )
 
 
-def earlier_posts(post: Content, posts: list[Content]) -> list[Content]:
-    """Pick older posts to read after this one, those sharing the most tags first.
-
-    Never newer ones, a post only points to what was there when it was written.
-    Those it already links to are left out. Posts come newest first.
-    """
-    linked = set(POST_LINK.findall(post.body))
-    tags = set(post.tags)
-    earlier = [
-        p
-        for p in posts
-        if p.date < post.date and p.slug not in linked and tags.intersection(p.tags)
-    ]
-    # The sort is stable, so the newest stay first among equals
-    earlier.sort(key=lambda p: len(tags.intersection(p.tags)), reverse=True)
-    return earlier[:EARLIER_LIMIT]
-
-
 def asset_url(path: str) -> str:
     """URL of a file in static/, with a hash of its content.
 
@@ -230,9 +208,7 @@ def build() -> None:
     for post in posts:
         write(
             f"blog/{post.slug}.html",
-            env.get_template("blog.html").render(
-                post=post, earlier=earlier_posts(post, posts),
-            ),
+            env.get_template("blog.html").render(post=post),
         )
     for page in pages:
         write(
