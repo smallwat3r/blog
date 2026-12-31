@@ -44,3 +44,9 @@ Your content here.
 Images go in `static/images/<slug>/`, linked as `../images/<slug>/<file>`. Link
 other posts by slug, `[text](fast-zsh)` or `[text](fast-zsh#section)`. The build
 fails if an image or a post is missing.
+
+Every image gets a caption, 10 words at most:
+
+```djot
+![Alt text](../images/<slug>/<file>){caption="Short caption"}
+```

@@ -194,7 +194,7 @@ lookups simply die.
 Here it is in action, asking Claude to check a domain that is not on the
 allowlist: squid returns 403 for it, while github.com goes through.
 
-![Claude Code hitting the squid proxy: an unlisted domain is blocked with a 403, github.com connects fine](../images/claude-docker-sandbox/claude-squid.webp)
+![Claude Code hitting the squid proxy: an unlisted domain is blocked with a 403, github.com connects fine](../images/claude-docker-sandbox/claude-squid.webp){caption="One domain blocked by squid, one allowed"}
 
 ## IV. Docker-in-Docker, safely
 

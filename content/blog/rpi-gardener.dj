@@ -22,7 +22,7 @@ This post walks through the design decisions, hardware choices, and software
 architecture. The goal was to build something practical, extensible, and fun to
 hack on.
 
-![Raspberry Pi plant monitoring system with soil moisture sensors and OLED displays](../images/rpi-gardener/gardener.webp)
+![Raspberry Pi plant monitoring system with soil moisture sensors and OLED displays](../images/rpi-gardener/gardener.webp){caption="The finished unit, next to the plants"}
 
 ## I. Why build from scratch?
 
@@ -125,9 +125,9 @@ The repository includes [KiCad](https://www.kicad.org/) source files and manufac
 `gerber.zip` to JLCPCB or PCBWay and you'll have boards in a week for a few
 pounds.
 
-![Custom PCB HAT design in KiCad with Pico slot and sensor connectors](../images/rpi-gardener/pcb-hat.webp)
+![Custom PCB HAT design in KiCad with Pico slot and sensor connectors](../images/rpi-gardener/pcb-hat.webp){caption="The HAT in KiCad"}
 
-![Assembled PCB HAT with Raspberry Pi Pico mounted and header pins soldered](../images/rpi-gardener/hat-assembly.webp)
+![Assembled PCB HAT with Raspberry Pi Pico mounted and header pins soldered](../images/rpi-gardener/hat-assembly.webp){caption="The HAT assembled, with the Pico on top"}
 
 ### d) 3D-printed case
 
@@ -143,7 +143,7 @@ The full assembly stacks: base plate, RPi 4, HAT with Pico, spacers, display
 plate. M3 hardware holds it together. The result is a compact, self-contained
 unit that can sit on a shelf near the plants.
 
-![Complete assembly with 3D-printed case, OLED displays, and LCD screen](../images/rpi-gardener/hat-with-case.webp)
+![Complete assembly with 3D-printed case, OLED displays, and LCD screen](../images/rpi-gardener/hat-with-case.webp){caption="The stack with its display plate lifted"}
 
 Alternatively, the system works fine with manual breadboard wiring. The PCB just
 makes it cleaner and more reliable for long-term use.
@@ -529,7 +529,7 @@ debugging, and the baseline isn't updated with spike values.
 
 ## VIII. Real-time web dashboard
 
-![Web dashboard showing real-time temperature, humidity, and soil moisture charts](../images/rpi-gardener/dashboard.webp)
+![Web dashboard showing real-time temperature, humidity, and soil moisture charts](../images/rpi-gardener/dashboard.webp){caption="Three days of readings, with one plant thirsty"}
 
 The frontend is a [Preact](https://preactjs.com/) SPA with TypeScript, using SSE
 for real-time updates.

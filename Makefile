@@ -20,11 +20,14 @@ PANDOC_SHA256 := c7edd535941c48be6a362081a748272837de81ae11777202d9c341d3d8261c9
 PANDOC_BIN := $(shell p=$$(command -v pandoc) && $$p --list-input-formats | grep -qx djot \
   && echo $$p || echo $(BUILD)/bin/pandoc)
 PANDOC := $(PANDOC_BIN) -f djot -t html
+# For the posts and their feeds, captions first as it reads more djot
+POST_FILTERS := pandoc/captions.lua pandoc/apostrophes.lua
+POST_OPTS := $(POST_FILTERS:%=--lua-filter=%)
 BLOG_OPTS := --toc -s --template=pandoc/template.html \
-  --lua-filter=pandoc/apostrophes.lua --lua-filter=pandoc/blog.lua
+  $(POST_OPTS) --lua-filter=pandoc/blog.lua
 # DOMAIN in build.py is the same
 BLOG_URL := https://smallwat3r.com/blog
-FEED_OPTS := --lua-filter=pandoc/apostrophes.lua --lua-filter=pandoc/feed.lua
+FEED_OPTS := $(POST_OPTS) --lua-filter=pandoc/feed.lua
 
 TYPST_VERSION := 0.15.1
 TYPST_TARGET := typst-x86_64-unknown-linux-musl
@@ -103,10 +106,10 @@ $(FONTS)/Literata-%.ttf:
 	mv $@.tmp $@
 
 $(BUILD)/blog/%.html: content/blog/%.dj pandoc/template.html pandoc/blog.lua \
-  pandoc/apostrophes.lua $$(wildcard static/images/$$*/*) | $(PANDOC_BIN)
+  $(POST_FILTERS) $$(wildcard static/images/$$*/*) | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) $(BLOG_OPTS) -o $@
 
-$(BUILD)/feed/%.html: content/blog/%.dj pandoc/feed.lua pandoc/apostrophes.lua | $(PANDOC_BIN)
+$(BUILD)/feed/%.html: content/blog/%.dj pandoc/feed.lua $(POST_FILTERS) | $(PANDOC_BIN)
 	$(frontmatter) | $(PANDOC) $(FEED_OPTS) -M url=$(BLOG_URL)/$* -o $@
 
 $(BUILD)/%.html: content/%.dj | $(PANDOC_BIN)

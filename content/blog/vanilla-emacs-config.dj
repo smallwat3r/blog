@@ -21,7 +21,7 @@ walks through the interesting parts of my [vanilla Emacs config
 explaining the design decisions and what I kept, discarded, or improved from
 Doom.
 
-![my vanilla Emacs setup](../images/vanilla-emacs-config/smallwat3r-emacs.webp)
+![my vanilla Emacs setup](../images/vanilla-emacs-config/smallwat3r-emacs.webp){caption="Searching my config with ripgrep"}
 
 ## I. Why leave Doom
 
@@ -277,7 +277,7 @@ configuration:
 
 Here is what it looks like, the creamy theme with warm-mode applied.
 
-![Creamy theme with warm-mode](../images/vanilla-emacs-config/warm-mode.webp)
+![Creamy theme with warm-mode](../images/vanilla-emacs-config/warm-mode.webp){caption="The creamy theme with warm-mode"}
 
 The font is Monaco (or [MonacoB](https://github.com/vjpr/monaco-bold) on
 Linux). It is the font I originally
@@ -333,7 +333,7 @@ The display shows: modified marker (`**`), buffer name, scroll position,
 line and column. Simple, always visible, and it reclaims the entire
 mode-line area.
 
-![Modeline information displayed in the minibuffer](../images/vanilla-emacs-config/modeline-minibuffer.webp)
+![Modeline information displayed in the minibuffer](../images/vanilla-emacs-config/modeline-minibuffer.webp){caption="The modeline, in the minibuffer"}
 
 When there is only one window, the mode-line is hidden entirely. When
 multiple windows exist, it becomes a thin colored bar, red for active,
@@ -390,7 +390,7 @@ The buffer is protected from accidental kills and acts as a stable home
 base, similar to Doom's dashboard but without the ASCII art or recent
 file list.
 
-![Minimal dashboard showing Emacs version and load time](../images/vanilla-emacs-config/dashboard.webp)
+![Minimal dashboard showing Emacs version and load time](../images/vanilla-emacs-config/dashboard.webp){caption="The dashboard, with my config loaded in 0.38s"}
 
 ## VI. Completion stack
 
@@ -704,7 +704,8 @@ are managed entirely through keybindings and the echo area:
 Pressing [SPC TAB TAB]{.kbd} (same binding as Doom) shows the workspace
 bar in the echo area.
 
-![Workspace bar displayed in the echo area](../images/vanilla-emacs-config/project-minibuffer.webp)
+![Workspace bar displayed in the echo area](../images/vanilla-emacs-config/project-minibuffer.webp){caption="The workspaces, in the echo area"}
+
 Every workspace operation (create, switch, close) also triggers a display
 update via advice on tab-bar functions.
 

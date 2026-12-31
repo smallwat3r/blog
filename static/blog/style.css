@@ -81,6 +81,9 @@ code span.wa, code span.al, code span.er { color: #c41010; font-weight: bold; }
 
 /* Images and videos */
 article :is(img, video) { display: block; margin: 1em auto; max-width: 100%; height: auto; }
+figure { margin: 1em 0; }
+article figure :is(img, video) { margin: 0 auto; }
+figcaption { margin-top: 0.4em; font-size: 0.85em; text-align: center; text-wrap: balance; color: var(--color-text-muted); }
 
 /* Responsive */
 @media (min-width: 768px) {

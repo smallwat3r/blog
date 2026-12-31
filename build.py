@@ -27,7 +27,10 @@ TIMEZONE = ZoneInfo("Europe/London")
 FEED_LIMIT = 10
 
 LEADING_H1 = re.compile(r"\A\s*<h1[^>]*>(.*?)</h1>\s*", re.DOTALL)
-TOC = re.compile(r'<nav class="toc".*?</nav>', re.DOTALL)
+# Left out of the read time, the TOC and image captions
+NOT_PROSE = re.compile(
+    r'<nav class="toc".*?</nav>|<figcaption.*?</figcaption>', re.DOTALL
+)
 # Tags name feed files and go in URLs, so they stay plain
 TAG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -51,8 +54,8 @@ class Content:
 
 
 def calc_read_time(html: str) -> int:
-    """Calculate read time in minutes from HTML content (~200 wpm), without the TOC."""
-    text = re.sub(r"<[^>]+>", "", TOC.sub("", html))
+    """Calculate read time in minutes from HTML content (~200 wpm)."""
+    text = re.sub(r"<[^>]+>", "", NOT_PROSE.sub("", html))
     return ceil(len(text.split()) / 200)
 
 

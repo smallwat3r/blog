@@ -30,7 +30,7 @@ a local web app that speaks the exact same bytes the device already expects.
 From the machine's point of view, nothing changed. From ours, it now works
 from any browser, forever, with no cloud, no account, and no app store.
 
-![The Rouge Sur Mesure next to a phone running our control page, served by a Raspberry Pi Zero](../images/ysl-rouge-sur-mesure/setup.webp)
+![The Rouge Sur Mesure next to a phone running our control page, served by a Raspberry Pi Zero](../images/ysl-rouge-sur-mesure/setup.webp){caption="The phone, the Pi Zero and the device"}
 
 As a bonus, our version unlocks combinations the app was jailing. The
 official app only allowed specific cartridges to be used together, but the
@@ -521,7 +521,9 @@ amount per cartridge, dispense straight from the browser, and save blends as
 favourites. It also shows the battery and per-cartridge levels, decoded from
 those same usage records.
 
-![The control page at phone size, cartridge status on the left, colour picker, sliders and favourites on the right](../images/ysl-rouge-sur-mesure/app.webp) There is even a fake device (`fake_device.py`) that
+![The control page at phone size, cartridge status on the left, colour picker, sliders and favourites on the right](../images/ysl-rouge-sur-mesure/app.webp){caption="The control page, at phone size"}
+
+There is even a fake device (`fake_device.py`) that
 answers the real frame protocol, so the UI can be developed on the sofa with
 no hardware and no risk of surprise lipstick.
 
@@ -534,7 +536,7 @@ on a USB power bank runs the server and broadcasts its own Wi-Fi hotspot, so
 the phone connects straight to the Pi, anywhere, with no home network, no
 internet and no cloud involved, and a very small footprint.
 
-![Topology: a phone or laptop browser talks over Wi-Fi to the Raspberry Pi Zero W running the hotspot and web app, which talks over BLE to the Rouge Sur Mesure](../images/ysl-rouge-sur-mesure/topology.webp)
+![Topology: a phone or laptop browser talks over Wi-Fi to the Raspberry Pi Zero W running the hotspot and web app, which talks over BLE to the Rouge Sur Mesure](../images/ysl-rouge-sur-mesure/topology.webp){caption="How the phone reaches the device"}
 
 Nothing else is in the picture, no router, no internet, the three boxes are
 the whole system.
