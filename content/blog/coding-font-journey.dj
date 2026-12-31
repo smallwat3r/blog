@@ -332,11 +332,12 @@ def render(font_path, label, output, size=24):
     th = bbox[3] - bbox[1]
     pad, label_h = 40, 20
     h = label_h + th + pad * 2
-    img = Image.new("RGB", (800, h), "#fff")
+    # Transparent, in the colour of the text so its edges stay clean
+    img = Image.new("RGBA", (800, h), "#1a1a1a00")
     draw = ImageDraw.Draw(img)
     draw.text(
         (pad, pad - 5), label,
-        fill="#888", font=LABEL_FONT,
+        fill="#616161", font=LABEL_FONT,
     )
     draw.text(
         (pad, pad + label_h), SAMPLE,
